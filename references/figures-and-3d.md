@@ -1,0 +1,61 @@
+# Figures, coordinate probes, and 3D assets
+
+## Figure fidelity
+
+Inventory the PDF objects before rendering pages. Prefer, in order:
+
+1. original supplementary SVG/PDF/EPS;
+2. embedded vector paths converted to SVG without changing geometry;
+3. original embedded raster stream;
+4. a high-resolution crop rendered from the PDF page.
+
+Keep panel labels, legends, axis labels, units, error bars, and annotations. Do not redraw a figure unless the redraw is explicitly labeled and checked numerically.
+
+## Coordinate calibration
+
+Scientific coordinate readout requires a calibration object:
+
+```json
+{
+  "plotRect": {"left": 0.13, "top": 0.08, "right": 0.96, "bottom": 0.86},
+  "x": {"min": 0, "max": 120, "scale": "linear", "unit": "ms"},
+  "y": {"min": 0.001, "max": 10, "scale": "log10", "unit": "a.u."}
+}
+```
+
+The rectangle uses fractions of the untransformed media bounds. Convert pointer coordinates through the inverse pan/zoom transform before mapping into the plot rectangle. Implement linear, log, reversed, categorical, and date axes explicitly; never approximate a log axis as linear.
+
+If a multi-panel figure has different axes, define a calibration per panel and activate only the panel under the pointer.
+
+The in-figure pointer becomes a small dot. The readout follows beside it but flips sides near the edges. Right-click toggles readout visibility and suppresses the native context menu only inside the figure. Place the control hint and reset control below the figure.
+
+Figure zoom must:
+
+- preserve the media point under the pointer while scaling;
+- constrain scale to a documented range appropriate to resolution;
+- pan only when zoomed or when explicitly requested;
+- reset scale, translation, and probe state predictably;
+- never allow the figure to disappear irretrievably offscreen.
+
+## 3D source handling
+
+Look for publisher supplements, repositories, data/code availability statements, embedded 3D annotations, PDB/mmCIF, glTF/GLB, OBJ, STL, PLY, VTK, volumetric data, or domain-specific formats. Record checksums and attribution.
+
+Prefer a lossless or well-documented conversion into glTF/GLB for the browser. Preserve units, vertex precision, normals, material channels, animation, hierarchy, and coordinate handedness. Use Draco or mesh quantization only when the error is measured and acceptable for the scientific purpose.
+
+## 3D interaction contract
+
+Use a proven arcball/trackball-style controller or a custom controller with equivalent tests. Required behavior:
+
+- rotation target is the model's computed center and does not jump to the initial pointer location;
+- repeated drag allows unrestricted orientation, including upside-down inspection when scientifically appropriate;
+- zoom is 0.5x–10x relative to the fitted home view and keeps the point under the pointer visually stable;
+- pan uses a distinct, conventional gesture and does not change the rotation target accidentally;
+- pointer capture prevents drag loss outside the canvas;
+- resize does not alter orientation or clipping unexpectedly;
+- double-click or the control below the viewer returns to the exact home transform;
+- loading, unsupported format, and WebGL-loss states are visible and recoverable.
+
+Use level of detail, progressive loading, GPU-friendly materials, and worker-based decoding for large models. Do not decimate a scientific surface merely to meet an arbitrary mobile budget; provide a deliberate quality mode or a static fallback.
+
+Test with mouse, precision touchpad, and touch when those inputs are in scope. Confirm that page navigation does not trigger while the pointer is actively manipulating a figure or model.

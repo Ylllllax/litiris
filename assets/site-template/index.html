@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="description" content="An interactive, evidence-grounded research paper experience." />
+    <title>Interactive paper experience</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23071014'/%3E%3Cpath d='M19 47V17h16c8 0 13 5 13 12S43 41 35 41h-8v6zm8-13h7c4 0 6-2 6-5s-2-5-6-5h-7z' fill='%2376e1cb'/%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#scene-stage">Skip to the current research scene</a>
+    <div class="experience" id="experience" aria-busy="true">
+      <div class="atmosphere" aria-hidden="true">
+        <div class="atmosphere__field"></div>
+        <div class="atmosphere__grain"></div>
+      </div>
+
+      <header class="masthead">
+        <button class="wordmark" type="button" data-go="0" aria-label="Return to opening">
+          <span class="wordmark__index">PAPER / 01</span>
+          <span class="wordmark__title" id="paper-short-title">Loading</span>
+        </button>
+        <div class="language-switch" aria-label="Language / 语言">
+          <button type="button" data-language="zh-CN" aria-pressed="true">中文</button>
+          <button type="button" data-language="en" aria-pressed="false">EN</button>
+        </div>
+        <p class="scene-counter" aria-live="polite"><span id="scene-current">01</span> / <span id="scene-total">01</span></p>
+      </header>
+
+      <main class="scene-stage" id="scene-stage" tabindex="-1"></main>
+
+      <nav class="spine" aria-label="Research narrative">
+        <div class="spine__rail" id="spine-rail"></div>
+      </nav>
+
+      <footer class="control-rail">
+        <p class="gesture-hint" id="gesture-hint">Scroll page · ←/→ or swipe sideways to change scene</p>
+        <div class="pager" aria-label="Scene navigation">
+          <button type="button" data-action="previous">Previous</button>
+          <button type="button" data-action="next">Next</button>
+        </div>
+      </footer>
+    </div>
+
+    <noscript>This interactive paper requires JavaScript. The evidence and scene data remain available in the JSON files.</noscript>
+    <script src="manifest-data.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>

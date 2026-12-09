@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 600" role="img" aria-labelledby="title desc">
+  <title id="title">Illustrative calibrated line chart</title>
+  <desc id="desc">A demonstration curve rising and then flattening. This is template data, not a scientific result.</desc>
+  <rect width="1000" height="600" fill="#f7f8f5"/>
+  <g stroke="#cfd6d2" stroke-width="2">
+    <path d="M120 90H940M120 205H940M120 320H940M120 435H940"/>
+    <path d="M120 90V500M325 90V500M530 90V500M735 90V500M940 90V500"/>
+  </g>
+  <g fill="#1a2022" font-family="Arial, sans-serif" font-size="24">
+    <text x="120" y="545" text-anchor="middle">0</text>
+    <text x="325" y="545" text-anchor="middle">25</text>
+    <text x="530" y="545" text-anchor="middle">50</text>
+    <text x="735" y="545" text-anchor="middle">75</text>
+    <text x="940" y="545" text-anchor="middle">100</text>
+    <text x="88" y="506" text-anchor="end">0.0</text>
+    <text x="88" y="390" text-anchor="end">0.3</text>
+    <text x="88" y="274" text-anchor="end">0.6</text>
+    <text x="88" y="158" text-anchor="end">0.9</text>
+    <text x="530" y="585" text-anchor="middle">Illustrative input (%)</text>
+    <text transform="translate(28 300) rotate(-90)" text-anchor="middle">Illustrative response</text>
+  </g>
+  <path d="M120 470C220 450 265 410 325 350S440 235 530 180S710 112 940 101" fill="none" stroke="#087f70" stroke-linecap="round" stroke-width="12"/>
+  <g fill="#087f70">
+    <circle cx="120" cy="470" r="10"/><circle cx="325" cy="350" r="10"/><circle cx="530" cy="180" r="10"/><circle cx="735" cy="120" r="10"/><circle cx="940" cy="101" r="10"/>
+  </g>
+</svg>
