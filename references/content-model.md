@@ -40,6 +40,8 @@ Each chapter has `id`, `label`, and ordered `sceneIds`. Each scene has:
 
 Any user-facing string may be either a plain string for single-language output or a language map such as `{"zh-CN": "方法", "en": "Methods"}`. Localize chapter labels, scene titles and bodies, prompt labels/details, source labels, media alt text, and captions. Keep identifiers, evidence links, numbers, units, and calibration objects language-neutral.
 
+Figure media retain the source asset's original background and colors. Scientific probing uses either one `calibration` object or a `calibrations` array for distinct panels. Omit `coordinateMode` when calibration is not reliable; pixel and normalized coordinate fallbacks are not part of the presentation model.
+
 ## Adaptive scene planning
 
 Do not create one scene per PDF page. Create one scene per meaningful narrative beat.

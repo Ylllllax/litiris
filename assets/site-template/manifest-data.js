@@ -207,8 +207,8 @@ window.PAPER_MANIFEST = {
         "en": "Let the figure retain its data space."
       },
       "body": {
-        "zh-CN": "图内滚轮以指针为中心缩放，拖拽平移；右键切换坐标显示。操作说明与复位控制位于图外。",
-        "en": "Wheel inside the figure to zoom around the pointer, drag to pan, and right-click to toggle coordinates. Guidance and reset stay outside the data."
+        "zh-CN": "向上滚轮会把图像带入全屏检查层，并始终围绕指针位置缩放；拖拽可跨越整个屏幕平移，右键切换经过校准的科学坐标。复位控制始终可见。",
+        "en": "Wheel up to promote the figure into a full-screen inspection layer and zoom around the pointer. Drag across the entire screen, right-click to toggle calibrated scientific coordinates, and use the persistent reset control to return."
       },
       "sourceLabel": {
         "zh-CN": "演示图，不代表论文数据",
@@ -231,7 +231,7 @@ window.PAPER_MANIFEST = {
         "coordinateMode": "scientific",
         "zoom": {
           "min": 1,
-          "max": 6
+          "max": 10
         },
         "calibration": {
           "plotRect": {

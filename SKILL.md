@@ -49,9 +49,10 @@ Deliver a zero-setup copy that opens by double-clicking `index.html`. Keep `mani
 ## Scientific-asset invariants
 
 - Prefer original SVG/PDF vector paths or original embedded raster streams. Do not upscale a page screenshot and call it high resolution.
-- A chart may show scientific coordinates only after its plot rectangle and both axis mappings have been calibrated. Otherwise identify the readout as pixel or normalized coordinates.
-- Right-click toggles the coordinate readout only while the pointer is inside the figure. Explain this control outside the figure so no data are obscured.
-- Figure zoom is centered under the pointer, supports pan, has bounded scale, and includes a borderless reset control below the figure.
+- A chart may show scientific coordinates only after its plot rectangle and both axis mappings have been calibrated. Support separate calibration objects for multi-panel figures. If reliable calibration is unavailable, omit the coordinate probe entirely; do not fall back to pixel or normalized coordinates.
+- Right-click toggles the coordinate readout only while the pointer is inside a scientifically calibrated figure. Explain this control outside the figure so no data are obscured.
+- Figure zoom begins under the pointer and promotes the figure into a full-viewport inspection layer rather than clipping it to its inline frame. Dragging follows the pointer across the viewport, the figure may cover prose while inspected, and a persistent borderless reset control returns it exactly to its inline home state.
+- Preserve every figure's original background, colors, contrast, and pixel values. Do not remove white backgrounds or recolor axes and labels for theme matching; scientific fidelity takes priority over blending the figure into the page atmosphere.
 - Never infer a genuine 3D model from a single 2D illustration without explicit user approval. If source geometry exists, preserve precision, coordinate handedness, units, materials, and attribution.
 - 3D rotation must use a center-fixed orbit/arcball target with unrestricted azimuth, stable drag behavior, cursor-centered zoom from 0.5x to 10x, pan, and a reset control below the viewer. Verify the controls with real pointer input.
 

@@ -12,7 +12,7 @@ Paper Lens is a Codex skill for transforming a supplied research-paper PDF or pa
 - **English and Chinese support** — uses one shared scientific structure with localized interface and narrative copy; English is the default.
 - **Presentation-style navigation** — uses discrete, full-viewport scenes with keyboard, wheel, touch, and chapter-spine controls.
 - **Readable dense content** — allows vertical scrolling inside an individual scene without turning the whole site into a long page.
-- **Scientific figure tools** — supports pointer-centered zoom, pan, reset controls, and calibrated coordinate readouts when the axes can be mapped reliably.
+- **Full-screen scientific figure tools** — promotes figures beyond their inline frames for pointer-centered zoom and drag, with persistent reset controls and calibrated coordinate readouts only when the axes can be mapped reliably.
 - **Optional 3D viewing** — supports center-anchored orbit controls, pan, reset, and bounded cursor-centered zoom when genuine source geometry is available.
 - **Zero-setup output** — generated sites are designed to open directly by double-clicking `index.html`.
 
@@ -136,7 +136,8 @@ paper-lens/
 - Keep author claims, derived values, editorial synthesis, and external-literature claims distinguishable.
 - Preserve uncertainty, units, sample sizes, null results, limitations, and conflicting evidence.
 - Use original vector or embedded image assets where possible; do not present upscaled screenshots as high-resolution originals.
-- Show scientific coordinates only after calibrating the plot area and both axis mappings.
+- Show scientific coordinates only after calibrating the plot area and both axis mappings; never substitute pixel coordinates when calibration fails.
+- Preserve original white backgrounds and color relationships instead of recoloring figures to match the page theme.
 - Do not fabricate a 3D model from a single 2D illustration.
 - Embed historical images only when they aid understanding and their reuse terms are clear.
 - Keep navigation accessible and honor reduced-motion preferences.

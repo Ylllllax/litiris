@@ -17,8 +17,8 @@ const uiStrings = {
     skip: "跳至当前研究内容",
     narrative: "论文主线",
     pager: "场景切换",
-    figureHint: "图内滚轮缩放 · 拖拽平移 · 右键显示/隐藏坐标",
-    figureHintPixel: "图内滚轮缩放 · 拖拽平移 · 右键显示/隐藏图像坐标（px）",
+    figureHint: "滚轮进入全屏并以指针缩放 · 拖拽平移 · 右键切换科学坐标",
+    figureHintPlain: "滚轮进入全屏并以指针缩放 · 拖拽平移",
     reset: "回到原位",
     goTo: "前往",
     inspectSource: "查阅资料",
@@ -41,8 +41,8 @@ const uiStrings = {
     skip: "Skip to the current research scene",
     narrative: "Research narrative",
     pager: "Scene navigation",
-    figureHint: "Wheel to zoom · drag to pan · right-click to toggle coordinates",
-    figureHintPixel: "Wheel to zoom · drag to pan · right-click to toggle image coordinates (px)",
+    figureHint: "Wheel to enter full screen and zoom at pointer · drag to pan · right-click for scientific coordinates",
+    figureHintPlain: "Wheel to enter full screen and zoom at pointer · drag to pan",
     reset: "Reset view",
     goTo: "Go to",
     inspectSource: "Inspect source",
@@ -311,7 +311,14 @@ function createFigure(media) {
   const viewport = element("div", "figure-viewport");
   viewport.style.setProperty("--figure-aspect", media.aspectRatio || "5 / 3");
   viewport.tabIndex = 0;
-  const figureHint = media.coordinateMode === "pixel" ? ui("figureHintPixel") : ui("figureHint");
+  const calibrationList = Array.isArray(media.calibrations)
+    ? media.calibrations.filter((value) => value && typeof value === "object")
+    : media.calibration
+      ? [media.calibration]
+      : [];
+  const hasScientificProbe = media.coordinateMode === "scientific" && calibrationList.length > 0;
+  if (hasScientificProbe) viewport.classList.add("figure-viewport--probe");
+  const figureHint = ui(hasScientificProbe ? "figureHint" : "figureHintPlain");
   viewport.setAttribute("aria-label", `${localize(media.alt) || "Figure"}. ${figureHint}`);
 
   const image = element("img", "figure-media");
@@ -324,7 +331,8 @@ function createFigure(media) {
   dot.hidden = true;
   readout.hidden = true;
 
-  viewport.append(image, dot, readout);
+  viewport.append(image);
+  if (hasScientificProbe) viewport.append(dot, readout);
 
   const controls = element("div", "figure-controls");
   const hint = element("span", "", figureHint);
@@ -336,21 +344,55 @@ function createFigure(media) {
   else figure.append(viewport, controls);
 
   const transform = { scale: 1, x: 0, y: 0 };
-  const zoom = { min: media.zoom?.min ?? 1, max: media.zoom?.max ?? 6 };
+  const zoom = { min: Math.max(1, media.zoom?.min ?? 1), max: Math.max(1, media.zoom?.max ?? 10) };
+  const base = { left: 0, top: 0, width: 1, height: 1 };
   let readoutEnabled = true;
   let dragging = false;
   let dragOrigin = null;
+  let expanded = false;
+
+  function aspectRatio() {
+    if (image.naturalWidth && image.naturalHeight) return image.naturalWidth / image.naturalHeight;
+    const parts = String(media.aspectRatio || "5 / 3").split("/").map(Number);
+    return parts.length === 2 && parts.every(Number.isFinite) && parts[1] !== 0 ? parts[0] / parts[1] : 5 / 3;
+  }
+
+  function updateBaseRect() {
+    const rect = viewport.getBoundingClientRect();
+    if (!expanded) {
+      Object.assign(base, { left: 0, top: 0, width: rect.width, height: rect.height });
+    } else {
+      const mediaAspect = aspectRatio();
+      const viewAspect = rect.width / Math.max(1, rect.height);
+      const width = mediaAspect > viewAspect ? rect.width : rect.height * mediaAspect;
+      const height = mediaAspect > viewAspect ? rect.width / mediaAspect : rect.height;
+      Object.assign(base, {
+        left: (rect.width - width) / 2,
+        top: (rect.height - height) / 2,
+        width,
+        height
+      });
+    }
+    image.style.width = `${base.width}px`;
+    image.style.height = `${base.height}px`;
+  }
 
   function applyTransform() {
-    image.style.transform = `translate3d(${transform.x}px, ${transform.y}px, 0) scale(${transform.scale})`;
+    image.style.transform = `translate3d(${base.left + transform.x}px, ${base.top + transform.y}px, 0) scale(${transform.scale})`;
+  }
+
+  function constrainAxis(viewSize, baseOffset, baseSize, value) {
+    const scaledSize = baseSize * transform.scale;
+    if (scaledSize <= viewSize) return (viewSize - scaledSize) / 2 - baseOffset;
+    const minimum = viewSize - baseOffset - scaledSize;
+    const maximum = -baseOffset;
+    return Math.min(maximum, Math.max(minimum, value));
   }
 
   function constrain() {
     const rect = viewport.getBoundingClientRect();
-    const minX = rect.width * (1 - transform.scale);
-    const minY = rect.height * (1 - transform.scale);
-    transform.x = Math.min(0, Math.max(minX, transform.x));
-    transform.y = Math.min(0, Math.max(minY, transform.y));
+    transform.x = constrainAxis(rect.width, base.left, base.width, transform.x);
+    transform.y = constrainAxis(rect.height, base.top, base.height, transform.y);
   }
 
   function pointerPosition(event) {
@@ -359,45 +401,71 @@ function createFigure(media) {
   }
 
   function updateProbe(event) {
-    if (dragging) return;
+    if (!hasScientificProbe || dragging) return;
     const { x, y, rect } = pointerPosition(event);
-    dot.style.left = `${x}px`;
-    dot.style.top = `${y}px`;
-    dot.hidden = false;
+    const mediaX = (x - base.left - transform.x) / transform.scale;
+    const mediaY = (y - base.top - transform.y) / transform.scale;
+    const nx = mediaX / base.width;
+    const ny = mediaY / base.height;
+    const calibration = calibrationList.find((candidate) => {
+      const plot = candidate.plotRect;
+      return plot && nx >= plot.left && nx <= plot.right && ny >= plot.top && ny <= plot.bottom;
+    });
 
-    if (!readoutEnabled) {
+    if (!readoutEnabled || !calibration || nx < 0 || nx > 1 || ny < 0 || ny > 1) {
+      dot.hidden = true;
       readout.hidden = true;
       return;
     }
 
-    const mediaX = (x - transform.x) / transform.scale;
-    const mediaY = (y - transform.y) / transform.scale;
-    const nx = mediaX / rect.width;
-    const ny = mediaY / rect.height;
-    const calibration = media.calibration;
+    const plot = calibration.plotRect;
+    const xFraction = (nx - plot.left) / (plot.right - plot.left);
+    const yFraction = (plot.bottom - ny) / (plot.bottom - plot.top);
+    const xValue = axisValue(calibration.x, xFraction);
+    const yValue = axisValue(calibration.y, yFraction);
+    const panelLabel = localize(calibration.label);
+    readout.textContent = `${panelLabel ? `${panelLabel} · ` : ""}x ${formatValue(xValue)} ${calibration.x.unit || ""} · y ${formatValue(yValue)} ${calibration.y.unit || ""}`;
 
-    if (!calibration) {
-      readout.textContent = `x ${Math.round(mediaX)} px · y ${Math.round(mediaY)} px`;
-    } else {
-      const plot = calibration.plotRect;
-      const inside = nx >= plot.left && nx <= plot.right && ny >= plot.top && ny <= plot.bottom;
-      if (!inside) {
-        readout.hidden = true;
-        return;
-      }
-      const xFraction = (nx - plot.left) / (plot.right - plot.left);
-      const yFraction = (plot.bottom - ny) / (plot.bottom - plot.top);
-      const xValue = axisValue(calibration.x, xFraction);
-      const yValue = axisValue(calibration.y, yFraction);
-      readout.textContent = `x ${formatValue(xValue)} ${calibration.x.unit || ""} · y ${formatValue(yValue)} ${calibration.y.unit || ""}`;
-    }
-
+    dot.style.left = `${x}px`;
+    dot.style.top = `${y}px`;
+    dot.hidden = false;
     const flipX = x > rect.width * 0.72;
     const flipY = y > rect.height * 0.78;
     readout.style.left = `${x}px`;
     readout.style.top = `${y}px`;
     readout.style.transform = `translate(${flipX ? "calc(-100% - 13px)" : "13px"}, ${flipY ? "calc(-100% - 13px)" : "13px"})`;
     readout.hidden = false;
+  }
+
+  function enterExpanded() {
+    if (expanded) return;
+    expanded = true;
+    figure.classList.add("is-expanded");
+    viewport.classList.add("is-expanded");
+    document.body.dataset.figureOpen = "true";
+    updateBaseRect();
+    constrain();
+    applyTransform();
+  }
+
+  function resetView({ focus = false } = {}) {
+    transform.scale = 1;
+    transform.x = 0;
+    transform.y = 0;
+    readoutEnabled = true;
+    dragging = false;
+    dragOrigin = null;
+    viewport.classList.remove("is-dragging");
+    dot.hidden = true;
+    readout.hidden = true;
+    expanded = false;
+    figure.classList.remove("is-expanded");
+    viewport.classList.remove("is-expanded");
+    delete document.body.dataset.figureOpen;
+    updateBaseRect();
+    constrain();
+    applyTransform();
+    if (focus) viewport.focus({ preventScroll: true });
   }
 
   viewport.addEventListener("pointermove", (event) => {
@@ -413,7 +481,9 @@ function createFigure(media) {
 
   viewport.addEventListener("pointerdown", (event) => {
     if (event.button !== 0 || transform.scale <= 1) return;
+    viewport.focus({ preventScroll: true });
     dragging = true;
+    viewport.classList.add("is-dragging");
     dragOrigin = { x: event.clientX, y: event.clientY, tx: transform.x, ty: transform.y };
     viewport.setPointerCapture(event.pointerId);
     dot.hidden = true;
@@ -423,6 +493,7 @@ function createFigure(media) {
   const finishDrag = (event) => {
     dragging = false;
     dragOrigin = null;
+    viewport.classList.remove("is-dragging");
     if (viewport.hasPointerCapture(event.pointerId)) viewport.releasePointerCapture(event.pointerId);
   };
   viewport.addEventListener("pointerup", finishDrag);
@@ -436,36 +507,56 @@ function createFigure(media) {
 
   viewport.addEventListener("wheel", (event) => {
     if (event.ctrlKey) return;
+    if (!expanded && event.deltaY >= 0) return;
     event.preventDefault();
     event.stopPropagation();
+    enterExpanded();
     const { x, y } = pointerPosition(event);
     const previous = transform.scale;
     const next = Math.min(zoom.max, Math.max(zoom.min, previous * Math.exp(-event.deltaY * 0.0015)));
     if (next === previous) return;
-    transform.x = x - ((x - transform.x) * next) / previous;
-    transform.y = y - ((y - transform.y) * next) / previous;
+    transform.x = x - base.left - ((x - base.left - transform.x) * next) / previous;
+    transform.y = y - base.top - ((y - base.top - transform.y) * next) / previous;
     transform.scale = next;
     constrain();
     applyTransform();
     updateProbe(event);
   }, { passive: false });
 
-  viewport.addEventListener("contextmenu", (event) => {
-    event.preventDefault();
-    readoutEnabled = !readoutEnabled;
-    if (!readoutEnabled) readout.hidden = true;
-    else updateProbe(event);
+  if (hasScientificProbe) {
+    viewport.addEventListener("contextmenu", (event) => {
+      event.preventDefault();
+      readoutEnabled = !readoutEnabled;
+      if (!readoutEnabled) {
+        dot.hidden = true;
+        readout.hidden = true;
+      } else {
+        updateProbe(event);
+      }
+    });
+  }
+
+  reset.addEventListener("click", () => resetView({ focus: true }));
+  viewport.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && expanded) {
+      event.preventDefault();
+      resetView({ focus: true });
+    }
   });
 
-  reset.addEventListener("click", () => {
-    transform.scale = 1;
-    transform.x = 0;
-    transform.y = 0;
-    readoutEnabled = true;
-    dot.hidden = true;
-    readout.hidden = true;
+  image.addEventListener("load", () => {
+    updateBaseRect();
+    constrain();
     applyTransform();
   });
+  if (typeof ResizeObserver !== "undefined") {
+    const observer = new ResizeObserver(() => {
+      updateBaseRect();
+      constrain();
+      applyTransform();
+    });
+    observer.observe(viewport);
+  }
 
   return figure;
 }
@@ -555,6 +646,7 @@ function renderNavigation() {
 }
 
 function renderAll() {
+  delete document.body.dataset.figureOpen;
   stage.replaceChildren();
   spine.replaceChildren();
   const meta = state.manifest.meta;

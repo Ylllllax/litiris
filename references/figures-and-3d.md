@@ -9,7 +9,7 @@ Inventory the PDF objects before rendering pages. Prefer, in order:
 3. original embedded raster stream;
 4. a high-resolution crop rendered from the PDF page.
 
-Keep panel labels, legends, axis labels, units, error bars, and annotations. Do not redraw a figure unless the redraw is explicitly labeled and checked numerically.
+Keep panel labels, legends, axis labels, units, error bars, annotations, the original background, and the original color relationships. Do not remove a white background, recolor neutral marks, or redraw a figure for theme matching. A figure may sit on its own white surface above the atmospheric page background; scientific fidelity takes priority over visual blending.
 
 ## Coordinate calibration
 
@@ -27,14 +27,18 @@ The rectangle uses fractions of the untransformed media bounds. Convert pointer 
 
 If a multi-panel figure has different axes, define a calibration per panel and activate only the panel under the pointer.
 
+Store a single panel as `media.calibration` or multiple panels as `media.calibrations`. Each multi-panel calibration uses the same structure and may include an `id` or localized `label`. Do not create approximate calibration merely to enable the interaction. When any required axis, panel boundary, tick interpretation, or log mapping remains uncertain, omit `coordinateMode` and all calibration fields; the viewer must not display pixel or normalized coordinates as a fallback.
+
 The in-figure pointer becomes a small dot. The readout follows beside it but flips sides near the edges. Right-click toggles readout visibility and suppresses the native context menu only inside the figure. Place the control hint and reset control below the figure.
 
 Figure zoom must:
 
 - preserve the media point under the pointer while scaling;
+- promote the media into a fixed full-viewport inspection layer instead of clipping it to the inline figure rectangle;
 - constrain scale to a documented range appropriate to resolution;
-- pan only when zoomed or when explicitly requested;
-- reset scale, translation, and probe state predictably;
+- pan by direct pointer-following drag across the full viewport when zoomed;
+- allow the inspected figure to cover narrative text temporarily;
+- keep the reset control visible in the inspection layer and restore scale, translation, probe state, and inline placement predictably;
 - never allow the figure to disappear irretrievably offscreen.
 
 ## 3D source handling

@@ -51,6 +51,23 @@ def validate_axis(axis: Any, label: str, errors: list[str]) -> None:
         errors.append(f"{label} log10 bounds must be positive")
 
 
+def validate_calibration(calibration: Any, label: str, errors: list[str]) -> None:
+    if not isinstance(calibration, dict):
+        errors.append(f"{label} must be an object")
+        return
+    plot = calibration.get("plotRect")
+    if not isinstance(plot, dict) or any(key not in plot for key in ("left", "top", "right", "bottom")):
+        errors.append(f"{label} has an incomplete plotRect")
+    else:
+        values = [plot[key] for key in ("left", "top", "right", "bottom")]
+        if not all(isinstance(value, (int, float)) and 0 <= value <= 1 for value in values):
+            errors.append(f"{label} plotRect values must be fractions from 0 to 1")
+        if plot["left"] >= plot["right"] or plot["top"] >= plot["bottom"]:
+            errors.append(f"{label} plotRect has invalid bounds")
+    validate_axis(calibration.get("x"), f"{label} x-axis", errors)
+    validate_axis(calibration.get("y"), f"{label} y-axis", errors)
+
+
 def main() -> int:
     args = parse_args()
     root = args.site.resolve()
@@ -195,22 +212,29 @@ def main() -> int:
         asset = media.get("asset")
         if asset and not (root / asset).is_file():
             errors.append(f"Scene {sid} media asset does not exist: {asset}")
-        if media.get("type") == "figure" and media.get("coordinateMode") == "scientific":
-            calibration = media.get("calibration")
-            if not isinstance(calibration, dict):
-                errors.append(f"Scene {sid} claims scientific coordinates without calibration")
-            else:
-                plot = calibration.get("plotRect")
-                if not isinstance(plot, dict) or any(k not in plot for k in ("left", "top", "right", "bottom")):
-                    errors.append(f"Scene {sid} calibration has an incomplete plotRect")
+        if media.get("type") == "figure":
+            coordinate_mode = media.get("coordinateMode")
+            if coordinate_mode in {"pixel", "normalized"}:
+                errors.append(f"Scene {sid} must omit uncalibrated pixel/normalized coordinate readouts")
+            elif coordinate_mode not in {None, "scientific"}:
+                errors.append(f"Scene {sid} uses unsupported coordinateMode: {coordinate_mode}")
+            if coordinate_mode == "scientific":
+                calibration = media.get("calibration")
+                calibrations = media.get("calibrations")
+                if calibration is not None and calibrations is not None:
+                    errors.append(f"Scene {sid} must use calibration or calibrations, not both")
+                elif calibration is not None:
+                    validate_calibration(calibration, f"Scene {sid} calibration", errors)
+                elif isinstance(calibrations, list) and calibrations:
+                    for index, panel in enumerate(calibrations, start=1):
+                        validate_calibration(panel, f"Scene {sid} panel calibration {index}", errors)
                 else:
-                    values = [plot[k] for k in ("left", "top", "right", "bottom")]
-                    if not all(isinstance(value, (int, float)) and 0 <= value <= 1 for value in values):
-                        errors.append(f"Scene {sid} plotRect values must be fractions from 0 to 1")
-                    if plot["left"] >= plot["right"] or plot["top"] >= plot["bottom"]:
-                        errors.append(f"Scene {sid} plotRect has invalid bounds")
-                validate_axis(calibration.get("x"), f"Scene {sid} x-axis", errors)
-                validate_axis(calibration.get("y"), f"Scene {sid} y-axis", errors)
+                    errors.append(f"Scene {sid} claims scientific coordinates without calibration")
+            zoom = media.get("zoom", {})
+            if zoom and (not isinstance(zoom, dict) or not isinstance(zoom.get("max"), (int, float))):
+                errors.append(f"Scene {sid} figure zoom must define a numeric max")
+            elif isinstance(zoom, dict) and "max" in zoom and not 1 <= zoom["max"] <= 20:
+                errors.append(f"Scene {sid} figure zoom max must be between 1x and 20x")
         if media.get("type") == "model":
             controls = media.get("controls", {})
             if controls.get("minZoom") != 0.5 or controls.get("maxZoom") != 10:
@@ -220,6 +244,7 @@ def main() -> int:
 
     html = (root / "index.html").read_text(encoding="utf-8", errors="replace")
     css = (root / "styles.css").read_text(encoding="utf-8", errors="replace")
+    app = (root / "app.js").read_text(encoding="utf-8", errors="replace")
     if "viewport-fit=cover" not in html:
         warnings.append("Viewport metadata does not include viewport-fit=cover")
     if '<script src="manifest-data.js"></script>' not in html:
@@ -230,6 +255,10 @@ def main() -> int:
         errors.append("CSS must define a fixed 100dvh experience stage")
     if "prefers-reduced-motion" not in css:
         errors.append("CSS must handle prefers-reduced-motion")
+    if ".figure-viewport.is-expanded" not in css or "position: fixed" not in css:
+        errors.append("Figures must provide a fixed full-viewport inspection layer")
+    if "base.left" not in app or "enterExpanded" not in app:
+        errors.append("Figure zoom must preserve pointer anchoring in the full-viewport layer")
 
     serialized = json.dumps({"manifest": manifest, "evidence": evidence}, ensure_ascii=False).lower()
     if not args.allow_template_data and ("template demonstration" in serialized or "demo-claim" in serialized):

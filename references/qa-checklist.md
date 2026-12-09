@@ -41,10 +41,14 @@
 ## Figures
 
 - Highest-fidelity lawful source was used; labels and legends remain readable.
+- Zoom promotes the figure into a full-viewport layer; neither zoom nor pan is clipped by the inline scene frame.
+- The point beneath the cursor remains stable during zoom, drag follows the pointer, and reset restores the exact inline home state while remaining visible throughout inspection.
 - Scientific coordinate values match known ticks at plot corners and midpoints.
 - Log/reversed/multi-panel axes are tested independently.
+- Uncalibrated figures expose no coordinate readout and never report pixel or normalized coordinates.
 - Right-click toggles the readout only in the figure.
-- Cursor-centered zoom, pan, reset, and edge containment work at min/max scale.
+- The displayed asset retains the source figure's original white background, colors, contrast, antialiasing, and pale marks.
+- Cursor-centered zoom, pan, reset, and edge containment work at min/max scale on wide, tall, and short viewports.
 
 ## 3D
 
