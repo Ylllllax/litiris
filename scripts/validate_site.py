@@ -262,12 +262,12 @@ def main() -> int:
         errors.append("CSS must define a fixed 100dvh experience stage")
     if "prefers-reduced-motion" not in css:
         errors.append("CSS must handle prefers-reduced-motion")
-    if ".figure-media.is-free" not in css or "position: fixed" not in css:
+    if ".figure-interactor.is-free" not in css or "position: fixed" not in css:
         errors.append("Figures must provide a freely positioned viewport layer")
     if "activateFreeView" not in app or "event.preventDefault()" not in app:
         errors.append("Figure zoom must preserve pointer anchoring and take wheel ownership over the image")
-    if 'image.addEventListener("wheel"' not in app:
-        errors.append("Figure wheel handling must be attached to the actual image")
+    if 'interactor.addEventListener("wheel"' not in app or "next === previous" not in app:
+        errors.append("Figure wheel handling must be scoped to a fitted component with boundary handoff")
 
     serialized = json.dumps({"manifest": manifest, "evidence": evidence}, ensure_ascii=False).lower()
     if not args.allow_template_data and ("template demonstration" in serialized or "demo-claim" in serialized):

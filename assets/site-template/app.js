@@ -320,20 +320,23 @@ function createFigure(media) {
   const figureHint = ui(hasScientificProbe ? "figureHint" : "figureHintPlain");
   viewport.setAttribute("aria-label", `${localize(media.alt) || "Figure"}. ${figureHint}`);
 
+  const interactor = element("div", "figure-interactor");
+  interactor.tabIndex = 0;
+  interactor.dataset.mediaInteractive = "true";
+  interactor.setAttribute("aria-label", `${localize(media.alt) || "Figure"}. ${figureHint}`);
+
   const image = element("img", "figure-media");
   image.src = media.asset;
   image.alt = localize(media.alt);
   image.draggable = false;
-  image.tabIndex = 0;
-  image.dataset.mediaInteractive = "true";
-  image.setAttribute("aria-label", `${localize(media.alt) || "Figure"}. ${figureHint}`);
 
   const dot = element("span", "coordinate-dot");
   const readout = element("span", "coordinate-readout");
   dot.hidden = true;
   readout.hidden = true;
 
-  viewport.append(image);
+  interactor.append(image);
+  viewport.append(interactor);
   if (hasScientificProbe) viewport.append(dot, readout);
 
   const controls = element("div", "figure-controls");
@@ -356,12 +359,29 @@ function createFigure(media) {
   let dragOrigin = null;
   let free = false;
 
+  function mediaAspectRatio() {
+    if (image.naturalWidth > 0 && image.naturalHeight > 0) return image.naturalWidth / image.naturalHeight;
+    const parts = String(media.aspectRatio || "5 / 3").split("/").map(Number);
+    return parts.length === 2 && parts.every(Number.isFinite) && parts[1] > 0 ? parts[0] / parts[1] : 5 / 3;
+  }
+
+  function fitInteractor() {
+    if (free) return;
+    const rect = viewport.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return;
+    const aspect = mediaAspectRatio();
+    const width = rect.width / rect.height > aspect ? rect.height * aspect : rect.width;
+    const height = width / aspect;
+    interactor.style.width = `${width}px`;
+    interactor.style.height = `${height}px`;
+  }
+
   function applyTransform() {
     if (!free) {
-      image.style.transform = "";
+      interactor.style.transform = "";
       return;
     }
-    image.style.transform = `translate3d(${home.left + transform.x}px, ${home.top + transform.y}px, 0) scale(${transform.scale})`;
+    interactor.style.transform = `translate3d(${home.left + transform.x}px, ${home.top + transform.y}px, 0) scale(${transform.scale})`;
   }
 
   function constrainAxis(viewSize, homeOffset, homeSize, value) {
@@ -378,7 +398,7 @@ function createFigure(media) {
   }
 
   function currentMediaRect() {
-    if (!free) return image.getBoundingClientRect();
+    if (!free) return interactor.getBoundingClientRect();
     return {
       left: home.left + transform.x,
       top: home.top + transform.y,
@@ -390,13 +410,13 @@ function createFigure(media) {
   function activateFreeView() {
     if (free) return;
     if (activeFigureReset && activeFigureReset !== resetView) activeFigureReset();
-    const rect = image.getBoundingClientRect();
+    const rect = interactor.getBoundingClientRect();
     Object.assign(home, { left: rect.left, top: rect.top, width: rect.width, height: rect.height });
     free = true;
     figure.classList.add("is-free");
-    image.classList.add("is-free");
-    image.style.width = `${home.width}px`;
-    image.style.height = `${home.height}px`;
+    interactor.classList.add("is-free");
+    interactor.style.width = `${home.width}px`;
+    interactor.style.height = `${home.height}px`;
     document.body.dataset.figureFree = "true";
     activeFigureReset = resetView;
     applyTransform();
@@ -447,21 +467,20 @@ function createFigure(media) {
     readoutEnabled = true;
     dragging = false;
     dragOrigin = null;
-    image.classList.remove("is-dragging");
+    interactor.classList.remove("is-dragging");
     dot.hidden = true;
     readout.hidden = true;
     free = false;
     figure.classList.remove("is-free");
-    image.classList.remove("is-free");
-    image.style.removeProperty("width");
-    image.style.removeProperty("height");
-    image.style.removeProperty("transform");
+    interactor.classList.remove("is-free");
+    interactor.style.removeProperty("transform");
     delete document.body.dataset.figureFree;
     if (activeFigureReset === resetView) activeFigureReset = null;
-    if (focus) image.focus({ preventScroll: true });
+    fitInteractor();
+    if (focus) interactor.focus({ preventScroll: true });
   }
 
-  image.addEventListener("pointermove", (event) => {
+  interactor.addEventListener("pointermove", (event) => {
     if (dragging && dragOrigin) {
       transform.x = dragOrigin.tx + event.clientX - dragOrigin.x;
       transform.y = dragOrigin.ty + event.clientY - dragOrigin.y;
@@ -472,16 +491,16 @@ function createFigure(media) {
     updateProbe(event);
   });
 
-  image.addEventListener("pointerdown", (event) => {
+  interactor.addEventListener("pointerdown", (event) => {
     if (event.button !== 0) return;
     event.preventDefault();
     event.stopPropagation();
     activateFreeView();
-    image.focus({ preventScroll: true });
+    interactor.focus({ preventScroll: true });
     dragging = true;
-    image.classList.add("is-dragging");
+    interactor.classList.add("is-dragging");
     dragOrigin = { x: event.clientX, y: event.clientY, tx: transform.x, ty: transform.y };
-    image.setPointerCapture(event.pointerId);
+    interactor.setPointerCapture(event.pointerId);
     dot.hidden = true;
     readout.hidden = true;
   });
@@ -489,26 +508,26 @@ function createFigure(media) {
   const finishDrag = (event) => {
     dragging = false;
     dragOrigin = null;
-    image.classList.remove("is-dragging");
-    if (image.hasPointerCapture(event.pointerId)) image.releasePointerCapture(event.pointerId);
+    interactor.classList.remove("is-dragging");
+    if (interactor.hasPointerCapture(event.pointerId)) interactor.releasePointerCapture(event.pointerId);
   };
-  image.addEventListener("pointerup", finishDrag);
-  image.addEventListener("pointercancel", finishDrag);
-  image.addEventListener("pointerleave", () => {
+  interactor.addEventListener("pointerup", finishDrag);
+  interactor.addEventListener("pointercancel", finishDrag);
+  interactor.addEventListener("pointerleave", () => {
     if (!dragging) {
       dot.hidden = true;
       readout.hidden = true;
     }
   });
 
-  image.addEventListener("wheel", (event) => {
+  interactor.addEventListener("wheel", (event) => {
     if (event.ctrlKey) return;
-    event.preventDefault();
-    event.stopPropagation();
-    activateFreeView();
     const previous = transform.scale;
     const next = Math.min(zoom.max, Math.max(zoom.min, previous * Math.exp(-event.deltaY * 0.0015)));
     if (next === previous) return;
+    event.preventDefault();
+    event.stopPropagation();
+    activateFreeView();
     const mediaX = (event.clientX - home.left - transform.x) / previous;
     const mediaY = (event.clientY - home.top - transform.y) / previous;
     transform.x = event.clientX - home.left - mediaX * next;
@@ -520,7 +539,7 @@ function createFigure(media) {
   }, { passive: false });
 
   if (hasScientificProbe) {
-    image.addEventListener("contextmenu", (event) => {
+    interactor.addEventListener("contextmenu", (event) => {
       event.preventDefault();
       readoutEnabled = !readoutEnabled;
       if (!readoutEnabled) {
@@ -533,16 +552,25 @@ function createFigure(media) {
   }
 
   reset.addEventListener("click", () => resetView({ focus: true }));
-  image.addEventListener("keydown", (event) => {
+  interactor.addEventListener("keydown", (event) => {
     if (event.key === "Escape" && free) {
       event.preventDefault();
       resetView({ focus: true });
     }
   });
 
+  image.addEventListener("load", fitInteractor);
+  if (typeof ResizeObserver !== "undefined") {
+    const observer = new ResizeObserver(fitInteractor);
+    observer.observe(viewport);
+  }
   window.addEventListener("resize", () => {
-    constrain();
-    applyTransform();
+    if (free) {
+      constrain();
+      applyTransform();
+    } else {
+      fitInteractor();
+    }
   }, { passive: true });
 
   return figure;

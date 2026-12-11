@@ -41,7 +41,9 @@
 ## Figures
 
 - Highest-fidelity lawful source was used; labels and legends remain readable.
-- Wheel input zooms only while the pointer is over the actual image; moving into prose or empty page space immediately restores page scrolling or scene navigation.
+- Every crop includes complete axis titles, units, tick labels, panel labels, and legends, with no caption prose or adjacent-column text.
+- The interaction component's hit box matches the visible media rectangle rather than the containing frame or letterboxed whitespace.
+- Wheel input zooms only while the pointer is over that component; moving into prose/empty space or continuing past a zoom limit immediately restores page scrolling or scene navigation.
 - The image enters free movement from its inline position without a click, backdrop, pop-out, or visual jump; zoom and pan are not clipped by the inline scene frame.
 - The point beneath the cursor remains stable during zoom, drag follows the pointer, and reset restores the exact inline home state while remaining visible throughout inspection.
 - The figure can shrink below 1x, be parked beside prose, and still retain a reachable reset control and a visible edge at every scale.

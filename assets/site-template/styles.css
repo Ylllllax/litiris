@@ -673,6 +673,8 @@ body[data-research-open="true"] .experience {
 
 .figure-viewport {
   position: relative;
+  display: grid;
+  place-items: center;
   aspect-ratio: var(--figure-aspect, 5 / 3);
   overflow: hidden;
   background: rgba(255, 255, 255, 0.94);
@@ -686,38 +688,45 @@ body[data-figure-free="true"] .scene.is-active,
   transform: none;
 }
 
-.figure-media {
-  position: absolute;
-  top: 0;
-  left: 0;
+.figure-interactor {
+  position: relative;
   display: block;
   width: 100%;
   height: 100%;
-  max-width: none;
-  object-fit: contain;
   cursor: grab;
   touch-action: none;
   transform-origin: 0 0;
   user-select: none;
-  -webkit-user-drag: none;
   will-change: transform;
 }
 
-.figure-viewport--probe .figure-media {
+.figure-viewport--probe .figure-interactor {
   cursor: none;
 }
 
-.figure-media.is-free {
+.figure-interactor.is-free {
   position: fixed;
+  top: 0;
+  left: 0;
   z-index: 100;
 }
 
-.figure-media.is-dragging {
+.figure-interactor.is-dragging {
   cursor: grabbing;
 }
 
-.figure-viewport--probe .figure-media.is-dragging {
+.figure-viewport--probe .figure-interactor.is-dragging {
   cursor: none;
+}
+
+.figure-media {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-drag: none;
 }
 
 .coordinate-dot {

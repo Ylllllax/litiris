@@ -11,6 +11,8 @@ Inventory the PDF objects before rendering pages. Prefer, in order:
 
 Keep panel labels, legends, axis labels, units, error bars, annotations, the original background, and the original color relationships. Do not remove a white background, recolor neutral marks, or redraw a figure for theme matching. A figure may sit on its own white surface above the atmospheric page background; scientific fidelity takes priority over visual blending.
 
+When a page crop is necessary, derive its bounds from the PDF layout: include the complete outer labels and a small safety margin, but stop above the caption's measured top edge. Visually inspect both the full-resolution crop and a thumbnail. A crop that loses an axis title, unit, panel label, or legend—or includes any caption prose—must be corrected before site assembly.
+
 ## Coordinate calibration
 
 Scientific coordinate readout requires a calibration object:
@@ -34,7 +36,8 @@ The in-figure pointer becomes a small dot. The readout follows beside it but fli
 Figure zoom must:
 
 - preserve the media point under the pointer while scaling;
-- route the wheel to figure zoom only while the pointer is over the actual transformed image; leaving the image immediately restores page scrolling or scene navigation;
+- use a standalone interaction component whose rectangular hit box is fitted to the actual rendered media bounds rather than its layout frame or transparent/letterboxed area;
+- route the wheel to figure zoom only while the pointer is over that transformed component; leaving it or scrolling farther at a zoom boundary immediately restores page scrolling or scene navigation;
 - enter a freely positioned viewport layer directly from the inline image without a click, modal backdrop, automatic pop-out, or visual jump;
 - constrain scale to a documented range appropriate to resolution, including a useful value below 1x so the figure can be parked beside the prose;
 - pan by direct pointer-following drag across the full viewport at any active scale;

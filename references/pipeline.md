@@ -32,6 +32,8 @@ Create intermediate artifacts outside the final site:
 
 Prefer the original embedded image stream. For vector figures, preserve SVG/PDF vector content when feasible. Page rendering is a fallback for compound figures whose drawing operations cannot be reconstructed reliably.
 
+For a rendered page crop, use layout coordinates rather than visual guessing. Locate the caption's first-line bounding box, determine the union of the plot, panel labels, legends, axis titles, tick labels, and units, then add a small safety margin without crossing into the caption. Keep at least 3 PDF points of whitespace before the caption when the layout permits. Render with `scripts/render_figure_crop.py`, recording the page and crop rectangle in the asset provenance. Inspect the final crop at 100% and as a thumbnail: every outer axis title and unit must be present, no caption text may remain, and adjacent column text must be absent. If those conditions conflict, prefer the original embedded/vector object or revise the crop manually rather than sacrificing an axis label.
+
 ## 4. Build the evidence ledger
 
 Write `paper.evidence.json` before the narrative manifest. Recommended structure:
