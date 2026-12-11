@@ -39,6 +39,7 @@ Figure zoom must:
 - use a standalone interaction component whose rectangular hit box is fitted to the actual rendered media bounds rather than its layout frame or transparent/letterboxed area;
 - route the wheel to figure zoom only while the pointer is over that transformed component; leaving it or scrolling farther at a zoom boundary immediately restores page scrolling or scene navigation;
 - enter a freely positioned viewport layer directly from the inline image without a click, modal backdrop, automatic pop-out, or visual jump;
+- make the vacated inline frame transparent and temporarily fade its caption so no pale placeholder rectangle remains; keep the layout footprint stable to avoid reflow, and restore both on reset;
 - constrain scale to a documented range appropriate to resolution, including a useful value below 1x so the figure can be parked beside the prose;
 - pan by direct pointer-following drag across the full viewport at any active scale;
 - allow the inspected figure to cover narrative text temporarily;

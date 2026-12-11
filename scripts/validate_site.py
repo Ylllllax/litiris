@@ -264,6 +264,8 @@ def main() -> int:
         errors.append("CSS must handle prefers-reduced-motion")
     if ".figure-interactor.is-free" not in css or "position: fixed" not in css:
         errors.append("Figures must provide a freely positioned viewport layer")
+    if ".figure-shell.is-free .figure-viewport" not in css or "background: transparent" not in css:
+        errors.append("A free figure must leave a transparent inline placeholder")
     if "activateFreeView" not in app or "event.preventDefault()" not in app:
         errors.append("Figure zoom must preserve pointer anchoring and take wheel ownership over the image")
     if 'interactor.addEventListener("wheel"' not in app or "next === previous" not in app:

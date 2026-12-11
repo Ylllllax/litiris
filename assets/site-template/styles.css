@@ -688,6 +688,10 @@ body[data-figure-free="true"] .scene.is-active,
   transform: none;
 }
 
+.figure-shell.is-free .figure-viewport {
+  background: transparent;
+}
+
 .figure-interactor {
   position: relative;
   display: block;
@@ -822,6 +826,12 @@ body[data-figure-free="true"] .scene.is-active,
   font-size: 0.95rem;
   letter-spacing: 0.005em;
   line-height: 1.65;
+  transition: opacity 180ms ease;
+}
+
+.figure-shell.is-free .figure-caption {
+  opacity: 0;
+  pointer-events: none;
 }
 
 .spine {
