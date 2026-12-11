@@ -12,7 +12,7 @@ Paper Lens is a Codex skill for transforming a supplied research-paper PDF or pa
 - **English and Chinese support** — uses one shared scientific structure with localized interface and narrative copy; English is the default.
 - **Presentation-style navigation** — uses discrete, full-viewport scenes with keyboard, wheel, touch, and chapter-spine controls.
 - **Readable dense content** — allows vertical scrolling inside an individual scene without turning the whole site into a long page.
-- **Full-screen scientific figure tools** — promotes figures beyond their inline frames for pointer-centered zoom and drag, with persistent reset controls and calibrated coordinate readouts only when the axes can be mapped reliably.
+- **Natural scientific figure tools** — routes wheel zoom only to the image under the pointer, then lets readers shrink, enlarge, and place it anywhere without a modal pop-out; persistent reset controls and calibrated coordinate readouts remain available when the axes can be mapped reliably.
 - **Optional 3D viewing** — supports center-anchored orbit controls, pan, reset, and bounded cursor-centered zoom when genuine source geometry is available.
 - **Zero-setup output** — generated sites are designed to open directly by double-clicking `index.html`.
 

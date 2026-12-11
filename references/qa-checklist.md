@@ -41,8 +41,10 @@
 ## Figures
 
 - Highest-fidelity lawful source was used; labels and legends remain readable.
-- Zoom promotes the figure into a full-viewport layer; neither zoom nor pan is clipped by the inline scene frame.
+- Wheel input zooms only while the pointer is over the actual image; moving into prose or empty page space immediately restores page scrolling or scene navigation.
+- The image enters free movement from its inline position without a click, backdrop, pop-out, or visual jump; zoom and pan are not clipped by the inline scene frame.
 - The point beneath the cursor remains stable during zoom, drag follows the pointer, and reset restores the exact inline home state while remaining visible throughout inspection.
+- The figure can shrink below 1x, be parked beside prose, and still retain a reachable reset control and a visible edge at every scale.
 - Scientific coordinate values match known ticks at plot corners and midpoints.
 - Log/reversed/multi-panel axes are tested independently.
 - Uncalibrated figures expose no coordinate readout and never report pixel or normalized coordinates.

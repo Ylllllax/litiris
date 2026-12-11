@@ -17,8 +17,8 @@ const uiStrings = {
     skip: "跳至当前研究内容",
     narrative: "论文主线",
     pager: "场景切换",
-    figureHint: "滚轮进入全屏并以指针缩放 · 拖拽平移 · 右键切换科学坐标",
-    figureHintPlain: "滚轮进入全屏并以指针缩放 · 拖拽平移",
+    figureHint: "鼠标悬停图像时滚轮缩放 · 拖拽移动 · 移出后滚轮恢复页面 · 右键切换科学坐标",
+    figureHintPlain: "鼠标悬停图像时滚轮缩放 · 拖拽移动 · 移出后滚轮恢复页面",
     reset: "回到原位",
     goTo: "前往",
     inspectSource: "查阅资料",
@@ -41,8 +41,8 @@ const uiStrings = {
     skip: "Skip to the current research scene",
     narrative: "Research narrative",
     pager: "Scene navigation",
-    figureHint: "Wheel to enter full screen and zoom at pointer · drag to pan · right-click for scientific coordinates",
-    figureHintPlain: "Wheel to enter full screen and zoom at pointer · drag to pan",
+    figureHint: "Hover the image to wheel-zoom · drag to move · leave it to restore page scrolling · right-click for scientific coordinates",
+    figureHintPlain: "Hover the image to wheel-zoom · drag to move · leave it to restore page scrolling",
     reset: "Reset view",
     goTo: "Go to",
     inspectSource: "Inspect source",
@@ -72,6 +72,7 @@ const state = {
 
 let lastResearchTrigger = null;
 let researchCloseTimer = 0;
+let activeFigureReset = null;
 
 function localize(value) {
   if (value === null || value === undefined) return "";
@@ -306,11 +307,9 @@ function formatValue(value) {
 function createFigure(media) {
   const figure = element("figure", "figure-shell");
   if (media.layout) figure.classList.add(`figure-shell--${media.layout}`);
-  figure.dataset.mediaInteractive = "true";
 
   const viewport = element("div", "figure-viewport");
   viewport.style.setProperty("--figure-aspect", media.aspectRatio || "5 / 3");
-  viewport.tabIndex = 0;
   const calibrationList = Array.isArray(media.calibrations)
     ? media.calibrations.filter((value) => value && typeof value === "object")
     : media.calibration
@@ -325,6 +324,9 @@ function createFigure(media) {
   image.src = media.asset;
   image.alt = localize(media.alt);
   image.draggable = false;
+  image.tabIndex = 0;
+  image.dataset.mediaInteractive = "true";
+  image.setAttribute("aria-label", `${localize(media.alt) || "Figure"}. ${figureHint}`);
 
   const dot = element("span", "coordinate-dot");
   const readout = element("span", "coordinate-readout");
@@ -344,69 +346,67 @@ function createFigure(media) {
   else figure.append(viewport, controls);
 
   const transform = { scale: 1, x: 0, y: 0 };
-  const zoom = { min: Math.max(1, media.zoom?.min ?? 1), max: Math.max(1, media.zoom?.max ?? 10) };
-  const base = { left: 0, top: 0, width: 1, height: 1 };
+  const zoom = {
+    min: Math.max(0.1, Math.min(1, media.zoom?.min ?? 0.25)),
+    max: Math.max(1, media.zoom?.max ?? 10)
+  };
+  const home = { left: 0, top: 0, width: 1, height: 1 };
   let readoutEnabled = true;
   let dragging = false;
   let dragOrigin = null;
-  let expanded = false;
-
-  function aspectRatio() {
-    if (image.naturalWidth && image.naturalHeight) return image.naturalWidth / image.naturalHeight;
-    const parts = String(media.aspectRatio || "5 / 3").split("/").map(Number);
-    return parts.length === 2 && parts.every(Number.isFinite) && parts[1] !== 0 ? parts[0] / parts[1] : 5 / 3;
-  }
-
-  function updateBaseRect() {
-    const rect = viewport.getBoundingClientRect();
-    if (!expanded) {
-      Object.assign(base, { left: 0, top: 0, width: rect.width, height: rect.height });
-    } else {
-      const mediaAspect = aspectRatio();
-      const viewAspect = rect.width / Math.max(1, rect.height);
-      const width = mediaAspect > viewAspect ? rect.width : rect.height * mediaAspect;
-      const height = mediaAspect > viewAspect ? rect.width / mediaAspect : rect.height;
-      Object.assign(base, {
-        left: (rect.width - width) / 2,
-        top: (rect.height - height) / 2,
-        width,
-        height
-      });
-    }
-    image.style.width = `${base.width}px`;
-    image.style.height = `${base.height}px`;
-  }
+  let free = false;
 
   function applyTransform() {
-    image.style.transform = `translate3d(${base.left + transform.x}px, ${base.top + transform.y}px, 0) scale(${transform.scale})`;
+    if (!free) {
+      image.style.transform = "";
+      return;
+    }
+    image.style.transform = `translate3d(${home.left + transform.x}px, ${home.top + transform.y}px, 0) scale(${transform.scale})`;
   }
 
-  function constrainAxis(viewSize, baseOffset, baseSize, value) {
-    const scaledSize = baseSize * transform.scale;
-    if (scaledSize <= viewSize) return (viewSize - scaledSize) / 2 - baseOffset;
-    const minimum = viewSize - baseOffset - scaledSize;
-    const maximum = -baseOffset;
+  function constrainAxis(viewSize, homeOffset, homeSize, value) {
+    const visibleEdge = Math.min(48, homeSize * transform.scale * 0.5);
+    const minimum = visibleEdge - homeOffset - homeSize * transform.scale;
+    const maximum = viewSize - visibleEdge - homeOffset;
     return Math.min(maximum, Math.max(minimum, value));
   }
 
   function constrain() {
-    const rect = viewport.getBoundingClientRect();
-    transform.x = constrainAxis(rect.width, base.left, base.width, transform.x);
-    transform.y = constrainAxis(rect.height, base.top, base.height, transform.y);
+    if (!free) return;
+    transform.x = constrainAxis(window.innerWidth, home.left, home.width, transform.x);
+    transform.y = constrainAxis(window.innerHeight, home.top, home.height, transform.y);
   }
 
-  function pointerPosition(event) {
-    const rect = viewport.getBoundingClientRect();
-    return { x: event.clientX - rect.left, y: event.clientY - rect.top, rect };
+  function currentMediaRect() {
+    if (!free) return image.getBoundingClientRect();
+    return {
+      left: home.left + transform.x,
+      top: home.top + transform.y,
+      width: home.width * transform.scale,
+      height: home.height * transform.scale
+    };
+  }
+
+  function activateFreeView() {
+    if (free) return;
+    if (activeFigureReset && activeFigureReset !== resetView) activeFigureReset();
+    const rect = image.getBoundingClientRect();
+    Object.assign(home, { left: rect.left, top: rect.top, width: rect.width, height: rect.height });
+    free = true;
+    figure.classList.add("is-free");
+    image.classList.add("is-free");
+    image.style.width = `${home.width}px`;
+    image.style.height = `${home.height}px`;
+    document.body.dataset.figureFree = "true";
+    activeFigureReset = resetView;
+    applyTransform();
   }
 
   function updateProbe(event) {
     if (!hasScientificProbe || dragging) return;
-    const { x, y, rect } = pointerPosition(event);
-    const mediaX = (x - base.left - transform.x) / transform.scale;
-    const mediaY = (y - base.top - transform.y) / transform.scale;
-    const nx = mediaX / base.width;
-    const ny = mediaY / base.height;
+    const rect = currentMediaRect();
+    const nx = (event.clientX - rect.left) / rect.width;
+    const ny = (event.clientY - rect.top) / rect.height;
     const calibration = calibrationList.find((candidate) => {
       const plot = candidate.plotRect;
       return plot && nx >= plot.left && nx <= plot.right && ny >= plot.top && ny <= plot.bottom;
@@ -426,26 +426,18 @@ function createFigure(media) {
     const panelLabel = localize(calibration.label);
     readout.textContent = `${panelLabel ? `${panelLabel} · ` : ""}x ${formatValue(xValue)} ${calibration.x.unit || ""} · y ${formatValue(yValue)} ${calibration.y.unit || ""}`;
 
-    dot.style.left = `${x}px`;
-    dot.style.top = `${y}px`;
+    const viewportRect = viewport.getBoundingClientRect();
+    const markerX = free ? event.clientX : event.clientX - viewportRect.left;
+    const markerY = free ? event.clientY : event.clientY - viewportRect.top;
+    dot.style.left = `${markerX}px`;
+    dot.style.top = `${markerY}px`;
     dot.hidden = false;
-    const flipX = x > rect.width * 0.72;
-    const flipY = y > rect.height * 0.78;
-    readout.style.left = `${x}px`;
-    readout.style.top = `${y}px`;
+    const flipX = event.clientX > window.innerWidth * 0.72;
+    const flipY = event.clientY > window.innerHeight * 0.78;
+    readout.style.left = `${markerX}px`;
+    readout.style.top = `${markerY}px`;
     readout.style.transform = `translate(${flipX ? "calc(-100% - 13px)" : "13px"}, ${flipY ? "calc(-100% - 13px)" : "13px"})`;
     readout.hidden = false;
-  }
-
-  function enterExpanded() {
-    if (expanded) return;
-    expanded = true;
-    figure.classList.add("is-expanded");
-    viewport.classList.add("is-expanded");
-    document.body.dataset.figureOpen = "true";
-    updateBaseRect();
-    constrain();
-    applyTransform();
   }
 
   function resetView({ focus = false } = {}) {
@@ -455,20 +447,21 @@ function createFigure(media) {
     readoutEnabled = true;
     dragging = false;
     dragOrigin = null;
-    viewport.classList.remove("is-dragging");
+    image.classList.remove("is-dragging");
     dot.hidden = true;
     readout.hidden = true;
-    expanded = false;
-    figure.classList.remove("is-expanded");
-    viewport.classList.remove("is-expanded");
-    delete document.body.dataset.figureOpen;
-    updateBaseRect();
-    constrain();
-    applyTransform();
-    if (focus) viewport.focus({ preventScroll: true });
+    free = false;
+    figure.classList.remove("is-free");
+    image.classList.remove("is-free");
+    image.style.removeProperty("width");
+    image.style.removeProperty("height");
+    image.style.removeProperty("transform");
+    delete document.body.dataset.figureFree;
+    if (activeFigureReset === resetView) activeFigureReset = null;
+    if (focus) image.focus({ preventScroll: true });
   }
 
-  viewport.addEventListener("pointermove", (event) => {
+  image.addEventListener("pointermove", (event) => {
     if (dragging && dragOrigin) {
       transform.x = dragOrigin.tx + event.clientX - dragOrigin.x;
       transform.y = dragOrigin.ty + event.clientY - dragOrigin.y;
@@ -479,13 +472,16 @@ function createFigure(media) {
     updateProbe(event);
   });
 
-  viewport.addEventListener("pointerdown", (event) => {
-    if (event.button !== 0 || transform.scale <= 1) return;
-    viewport.focus({ preventScroll: true });
+  image.addEventListener("pointerdown", (event) => {
+    if (event.button !== 0) return;
+    event.preventDefault();
+    event.stopPropagation();
+    activateFreeView();
+    image.focus({ preventScroll: true });
     dragging = true;
-    viewport.classList.add("is-dragging");
+    image.classList.add("is-dragging");
     dragOrigin = { x: event.clientX, y: event.clientY, tx: transform.x, ty: transform.y };
-    viewport.setPointerCapture(event.pointerId);
+    image.setPointerCapture(event.pointerId);
     dot.hidden = true;
     readout.hidden = true;
   });
@@ -493,30 +489,30 @@ function createFigure(media) {
   const finishDrag = (event) => {
     dragging = false;
     dragOrigin = null;
-    viewport.classList.remove("is-dragging");
-    if (viewport.hasPointerCapture(event.pointerId)) viewport.releasePointerCapture(event.pointerId);
+    image.classList.remove("is-dragging");
+    if (image.hasPointerCapture(event.pointerId)) image.releasePointerCapture(event.pointerId);
   };
-  viewport.addEventListener("pointerup", finishDrag);
-  viewport.addEventListener("pointercancel", finishDrag);
-  viewport.addEventListener("pointerleave", () => {
+  image.addEventListener("pointerup", finishDrag);
+  image.addEventListener("pointercancel", finishDrag);
+  image.addEventListener("pointerleave", () => {
     if (!dragging) {
       dot.hidden = true;
       readout.hidden = true;
     }
   });
 
-  viewport.addEventListener("wheel", (event) => {
+  image.addEventListener("wheel", (event) => {
     if (event.ctrlKey) return;
-    if (!expanded && event.deltaY >= 0) return;
     event.preventDefault();
     event.stopPropagation();
-    enterExpanded();
-    const { x, y } = pointerPosition(event);
+    activateFreeView();
     const previous = transform.scale;
     const next = Math.min(zoom.max, Math.max(zoom.min, previous * Math.exp(-event.deltaY * 0.0015)));
     if (next === previous) return;
-    transform.x = x - base.left - ((x - base.left - transform.x) * next) / previous;
-    transform.y = y - base.top - ((y - base.top - transform.y) * next) / previous;
+    const mediaX = (event.clientX - home.left - transform.x) / previous;
+    const mediaY = (event.clientY - home.top - transform.y) / previous;
+    transform.x = event.clientX - home.left - mediaX * next;
+    transform.y = event.clientY - home.top - mediaY * next;
     transform.scale = next;
     constrain();
     applyTransform();
@@ -524,7 +520,7 @@ function createFigure(media) {
   }, { passive: false });
 
   if (hasScientificProbe) {
-    viewport.addEventListener("contextmenu", (event) => {
+    image.addEventListener("contextmenu", (event) => {
       event.preventDefault();
       readoutEnabled = !readoutEnabled;
       if (!readoutEnabled) {
@@ -537,26 +533,17 @@ function createFigure(media) {
   }
 
   reset.addEventListener("click", () => resetView({ focus: true }));
-  viewport.addEventListener("keydown", (event) => {
-    if (event.key === "Escape" && expanded) {
+  image.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && free) {
       event.preventDefault();
       resetView({ focus: true });
     }
   });
 
-  image.addEventListener("load", () => {
-    updateBaseRect();
+  window.addEventListener("resize", () => {
     constrain();
     applyTransform();
-  });
-  if (typeof ResizeObserver !== "undefined") {
-    const observer = new ResizeObserver(() => {
-      updateBaseRect();
-      constrain();
-      applyTransform();
-    });
-    observer.observe(viewport);
-  }
+  }, { passive: true });
 
   return figure;
 }
@@ -612,6 +599,7 @@ function goTo(nextIndex) {
   if (state.transitioning || nextIndex === state.index) return;
   if (nextIndex < 0 || nextIndex >= state.manifest.scenes.length) return;
 
+  if (activeFigureReset) activeFigureReset();
   state.transitioning = true;
   delete experience.dataset.promptState;
   const scenes = [...document.querySelectorAll(".scene")];
@@ -646,7 +634,8 @@ function renderNavigation() {
 }
 
 function renderAll() {
-  delete document.body.dataset.figureOpen;
+  if (activeFigureReset) activeFigureReset();
+  delete document.body.dataset.figureFree;
   stage.replaceChildren();
   spine.replaceChildren();
   const meta = state.manifest.meta;
@@ -736,7 +725,7 @@ function bindGlobalInteraction() {
 
   window.addEventListener("wheel", (event) => {
     if (document.body.dataset.researchOpen === "true") return;
-    if (event.ctrlKey || event.target.closest("[data-media-interactive]")) return;
+    if (event.ctrlKey || event.defaultPrevented) return;
     const hoveredScene = event.target.closest(".scene.is-active");
     if (hoveredScene && canScrollScene(hoveredScene, event.deltaY)) {
       state.wheelAmount = 0;

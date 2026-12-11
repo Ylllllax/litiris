@@ -34,11 +34,12 @@ The in-figure pointer becomes a small dot. The readout follows beside it but fli
 Figure zoom must:
 
 - preserve the media point under the pointer while scaling;
-- promote the media into a fixed full-viewport inspection layer instead of clipping it to the inline figure rectangle;
-- constrain scale to a documented range appropriate to resolution;
-- pan by direct pointer-following drag across the full viewport when zoomed;
+- route the wheel to figure zoom only while the pointer is over the actual transformed image; leaving the image immediately restores page scrolling or scene navigation;
+- enter a freely positioned viewport layer directly from the inline image without a click, modal backdrop, automatic pop-out, or visual jump;
+- constrain scale to a documented range appropriate to resolution, including a useful value below 1x so the figure can be parked beside the prose;
+- pan by direct pointer-following drag across the full viewport at any active scale;
 - allow the inspected figure to cover narrative text temporarily;
-- keep the reset control visible in the inspection layer and restore scale, translation, probe state, and inline placement predictably;
+- keep the reset control visible while the figure is free and restore scale, translation, probe state, and inline placement predictably;
 - never allow the figure to disappear irretrievably offscreen.
 
 ## 3D source handling

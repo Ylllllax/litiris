@@ -233,8 +233,15 @@ def main() -> int:
             zoom = media.get("zoom", {})
             if zoom and (not isinstance(zoom, dict) or not isinstance(zoom.get("max"), (int, float))):
                 errors.append(f"Scene {sid} figure zoom must define a numeric max")
-            elif isinstance(zoom, dict) and "max" in zoom and not 1 <= zoom["max"] <= 20:
-                errors.append(f"Scene {sid} figure zoom max must be between 1x and 20x")
+            elif isinstance(zoom, dict):
+                if not isinstance(zoom.get("min"), (int, float)):
+                    errors.append(f"Scene {sid} figure zoom must define a numeric min")
+                elif not 0.1 <= zoom["min"] <= 1:
+                    errors.append(f"Scene {sid} figure zoom min must be between 0.1x and 1x")
+                if "max" in zoom and not 1 <= zoom["max"] <= 20:
+                    errors.append(f"Scene {sid} figure zoom max must be between 1x and 20x")
+                if isinstance(zoom.get("min"), (int, float)) and isinstance(zoom.get("max"), (int, float)) and zoom["min"] >= zoom["max"]:
+                    errors.append(f"Scene {sid} figure zoom min must be below max")
         if media.get("type") == "model":
             controls = media.get("controls", {})
             if controls.get("minZoom") != 0.5 or controls.get("maxZoom") != 10:
@@ -255,10 +262,12 @@ def main() -> int:
         errors.append("CSS must define a fixed 100dvh experience stage")
     if "prefers-reduced-motion" not in css:
         errors.append("CSS must handle prefers-reduced-motion")
-    if ".figure-viewport.is-expanded" not in css or "position: fixed" not in css:
-        errors.append("Figures must provide a fixed full-viewport inspection layer")
-    if "base.left" not in app or "enterExpanded" not in app:
-        errors.append("Figure zoom must preserve pointer anchoring in the full-viewport layer")
+    if ".figure-media.is-free" not in css or "position: fixed" not in css:
+        errors.append("Figures must provide a freely positioned viewport layer")
+    if "activateFreeView" not in app or "event.preventDefault()" not in app:
+        errors.append("Figure zoom must preserve pointer anchoring and take wheel ownership over the image")
+    if 'image.addEventListener("wheel"' not in app:
+        errors.append("Figure wheel handling must be attached to the actual image")
 
     serialized = json.dumps({"manifest": manifest, "evidence": evidence}, ensure_ascii=False).lower()
     if not args.allow_template_data and ("template demonstration" in serialized or "demo-claim" in serialized):
