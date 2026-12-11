@@ -1,9 +1,9 @@
 ---
-name: paper-lens
+name: litiris
 description: Turn a supplied research-paper PDF or paper URL into an evidence-grounded, fixed-viewport interactive HTML presentation with scene navigation, figure exploration, and optional high-fidelity 3D viewing. Use when the user wants an immersive web experience derived from a scholarly article; do not use for ordinary PDF summaries or conventional scrolling article pages.
 ---
 
-# Paper Lens
+# Litiris
 
 Build a research experience, not a decorated PDF. Keep every scientific claim traceable to the paper while translating its structure into a cinematic, page-like website.
 

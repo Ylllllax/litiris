@@ -40,7 +40,7 @@ def main() -> int:
     scale = args.dpi / 72.0
     pixel_box = [round(x0 * scale), round(y0 * scale), round((x1 - x0) * scale), round((y1 - y0) * scale)]
     args.output.parent.mkdir(parents=True, exist_ok=True)
-    with tempfile.TemporaryDirectory(prefix="paper-lens-crop-") as temp_dir:
+    with tempfile.TemporaryDirectory(prefix="litiris-crop-") as temp_dir:
         prefix = Path(temp_dir) / "figure"
         command = [
             "pdftoppm", "-f", str(args.page), "-l", str(args.page), "-singlefile",

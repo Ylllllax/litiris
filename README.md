@@ -1,8 +1,8 @@
-# Paper Lens
+# Litiris
 
-Turn research papers into elegant, evidence-grounded interactive web experiences.
+**Read research in motion.**
 
-Paper Lens is a Codex skill for transforming a supplied research-paper PDF or paper URL into a fixed-viewport, scene-based HTML presentation. Instead of reproducing a paper as a long scrolling page, it builds a cinematic reading experience with chapter navigation, traceable claims, interactive figures, and optional literature-history and 3D exploration.
+Litiris is a Codex skill for transforming a supplied research-paper PDF or paper URL into an elegant, evidence-grounded, fixed-viewport HTML experience. Instead of reproducing a paper as a long scrolling page, it builds a cinematic reading experience with chapter navigation, traceable claims, interactive figures, and optional literature-history and 3D exploration.
 
 ## Highlights
 
@@ -18,7 +18,7 @@ Paper Lens is a Codex skill for transforming a supplied research-paper PDF or pa
 
 ## How it works
 
-Paper Lens guides Codex through an evidence-first workflow:
+Litiris guides Codex through an evidence-first workflow:
 
 1. Resolve the exact paper supplied by the user.
 2. Extract its text, section hierarchy, captions, figures, tables, references, and source coordinates.
@@ -38,25 +38,25 @@ Clone this repository into your Codex skills directory.
 ### Windows PowerShell
 
 ```powershell
-git clone https://github.com/Ylllllax/paper-lens.git "$env:USERPROFILE\.codex\skills\paper-lens"
+git clone https://github.com/Ylllllax/litiris.git "$env:USERPROFILE\.codex\skills\litiris"
 ```
 
 ### macOS or Linux
 
 ```bash
-git clone https://github.com/Ylllllax/paper-lens.git ~/.codex/skills/paper-lens
+git clone https://github.com/Ylllllax/litiris.git ~/.codex/skills/litiris
 ```
 
 Restart or refresh Codex after installation so the skill can be discovered.
 
 ## Usage
 
-Invoke the skill explicitly with `$paper-lens`, then provide either a local PDF or a paper URL.
+Invoke the skill explicitly with `$litiris`, then provide either a local PDF or a paper URL.
 
 Example:
 
 ```text
-Use $paper-lens to turn this paper PDF into an English/Chinese interactive website.
+Use $litiris to turn this paper PDF into an English/Chinese interactive website.
 Default to English, include an Introduction-based research-history section,
 and preserve the original figures with evidence links.
 ```
@@ -112,7 +112,7 @@ The validator checks structural and scientific-interaction invariants. It does n
 ## Repository structure
 
 ```text
-paper-lens/
+litiris/
 ├── SKILL.md
 ├── agents/
 │   └── openai.yaml
@@ -126,6 +126,7 @@ paper-lens/
 │   └── qa-checklist.md
 └── scripts/
     ├── embed_manifest.py
+    ├── render_figure_crop.py
     ├── scaffold_site.py
     └── validate_site.py
 ```
@@ -144,7 +145,7 @@ paper-lens/
 
 ## Current scope
 
-Paper Lens is intended for immersive, scene-based presentations of scholarly articles. It is not designed for ordinary PDF summaries, conventional scrolling article pages, or unbounded systematic literature reviews.
+Litiris is intended for immersive, scene-based presentations of scholarly articles. It is not designed for ordinary PDF summaries, conventional scrolling article pages, or unbounded systematic literature reviews.
 
 Some advanced features depend on the source paper and available assets:
 
