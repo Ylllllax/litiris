@@ -8,6 +8,7 @@ Litiris is a Codex skill for transforming a supplied research-paper PDF or paper
 
 - **Paper-shaped storytelling** — adapts the number and order of scenes to the paper's actual structure.
 - **Interactive research history** — expands important Introduction citations into verifiable literature cards with stable source links.
+- **Evidence-grounded narrative visuals** — turns suitable Background/Introduction and Discussion relationships into interactive timelines, flows, comparisons, and evidence maps without inventing unsupported causality.
 - **Evidence traceability** — maps important claims back to sections, pages, figures, tables, or external sources.
 - **English and Chinese support** — uses one shared scientific structure with localized interface and narrative copy; English is the default.
 - **Presentation-style navigation** — uses discrete, full-viewport scenes with keyboard, wheel, touch, and chapter-spine controls.
@@ -25,9 +26,10 @@ Litiris guides Codex through an evidence-first workflow:
 3. Build an evidence ledger before writing interface copy.
 4. Translate the paper into an adaptive scene manifest.
 5. Research selected historical citations when literature exploration is requested.
-6. Generate the site from the bundled interactive template.
-7. Add calibrated figure or 3D interactions only when the source material supports them.
-8. Validate structure, provenance, accessibility, interaction, and offline behavior.
+6. Design sourced narrative visualizations where they materially improve Background/Introduction or Discussion comprehension.
+7. Generate the site from the bundled interactive template.
+8. Add calibrated figure or 3D interactions only when the source material supports them.
+9. Validate structure, provenance, accessibility, interaction, and offline behavior.
 
 The result is a research experience rather than a decorated PDF: atmospheric backgrounds remain visually separate from the scientific foreground, while important claims remain inspectable and attributable.
 
@@ -122,6 +124,7 @@ litiris/
 │   ├── content-model.md
 │   ├── figures-and-3d.md
 │   ├── history-research.md
+│   ├── narrative-visualizations.md
 │   ├── pipeline.md
 │   └── qa-checklist.md
 └── scripts/
@@ -139,6 +142,7 @@ litiris/
 - Use original vector or embedded image assets where possible; do not present upscaled screenshots as high-resolution originals.
 - Show scientific coordinates only after calibrating the plot area and both axis mappings; never substitute pixel coordinates when calibration fails.
 - Preserve original white backgrounds and color relationships instead of recoloring figures to match the page theme.
+- Label editorial synthesis diagrams explicitly, trace every node to evidence, and never promote association into causation.
 - Do not fabricate a 3D model from a single 2D illustration.
 - Embed historical images only when they aid understanding and their reuse terms are clear.
 - Keep navigation accessible and honor reduced-motion preferences.

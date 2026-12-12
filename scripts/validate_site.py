@@ -248,6 +248,68 @@ def main() -> int:
                 errors.append(f"Scene {sid} model controls must use 0.5x–10x zoom bounds")
             if controls.get("rotationTarget") != "model-center" or not controls.get("reset"):
                 errors.append(f"Scene {sid} model controls must use a center-fixed target and reset")
+        if media.get("type") == "visualization":
+            variants = {"timeline", "flow", "comparison", "evidence-map"}
+            if media.get("variant") not in variants:
+                errors.append(f"Scene {sid} visualization must use one of {sorted(variants)}")
+            if media.get("provenance") not in {"paper-authored", "editorial-synthesis"}:
+                errors.append(f"Scene {sid} visualization must declare paper-authored or editorial-synthesis provenance")
+            for key in ("provenanceLabel", "ariaLabel"):
+                if not media.get(key):
+                    errors.append(f"Scene {sid} visualization is missing {key}")
+                else:
+                    check_localized(media.get(key), f"Scene {sid} visualization {key}")
+            if media.get("caption"):
+                check_localized(media.get("caption"), f"Scene {sid} visualization caption")
+
+            items = media.get("items", [])
+            if not isinstance(items, list) or len(items) < 2:
+                errors.append(f"Scene {sid} visualization must contain at least two items")
+                items = []
+            elif len(items) > 8:
+                warnings.append(f"Scene {sid} visualization has more than eight items; split it across scenes")
+            item_ids = [item.get("id") for item in items if isinstance(item, dict)]
+            if len(item_ids) != len(items) or None in item_ids or len(item_ids) != len(set(item_ids)):
+                errors.append(f"Scene {sid} visualization item IDs must be present and unique")
+            item_id_set = set(item_ids)
+            for item in items:
+                if not isinstance(item, dict):
+                    errors.append(f"Scene {sid} visualization contains a non-object item")
+                    continue
+                item_id = item.get("id", "<unknown>")
+                for key in ("label", "title", "body", "source"):
+                    if not item.get(key):
+                        errors.append(f"Scene {sid} visualization item {item_id} is missing {key}")
+                    else:
+                        check_localized(item.get(key), f"Scene {sid} visualization item {item_id} {key}")
+                if item.get("kicker"):
+                    check_localized(item.get("kicker"), f"Scene {sid} visualization item {item_id} kicker")
+                item_claims = item.get("evidenceIds", [])
+                if not isinstance(item_claims, list) or not item_claims:
+                    errors.append(f"Scene {sid} visualization item {item_id} must reference evidence IDs")
+                else:
+                    unknown_claims = set(item_claims) - claim_ids
+                    if unknown_claims:
+                        errors.append(f"Scene {sid} visualization item {item_id} references unknown evidence IDs: {sorted(unknown_claims)}")
+                if item.get("tone") not in {None, "discovery", "tension", "constraint", "synthesis"}:
+                    errors.append(f"Scene {sid} visualization item {item_id} uses an unsupported atmospheric tone")
+
+            connections = media.get("connections", [])
+            if not isinstance(connections, list):
+                errors.append(f"Scene {sid} visualization connections must be an array")
+                connections = []
+            for index, connection in enumerate(connections, start=1):
+                if not isinstance(connection, dict):
+                    errors.append(f"Scene {sid} visualization connection {index} must be an object")
+                    continue
+                if connection.get("from") not in item_id_set or connection.get("to") not in item_id_set:
+                    errors.append(f"Scene {sid} visualization connection {index} references an unknown item")
+                if connection.get("from") == connection.get("to"):
+                    errors.append(f"Scene {sid} visualization connection {index} cannot connect an item to itself")
+                if not connection.get("relation"):
+                    errors.append(f"Scene {sid} visualization connection {index} is missing relation")
+                else:
+                    check_localized(connection.get("relation"), f"Scene {sid} visualization connection {index} relation")
 
     html = (root / "index.html").read_text(encoding="utf-8", errors="replace")
     css = (root / "styles.css").read_text(encoding="utf-8", errors="replace")
@@ -270,6 +332,10 @@ def main() -> int:
         errors.append("Figure zoom must preserve pointer anchoring and take wheel ownership over the image")
     if 'interactor.addEventListener("wheel"' not in app or "next === previous" not in app:
         errors.append("Figure wheel handling must be scoped to a fitted component with boundary handoff")
+    if "createVisualization" not in app or ".visualization-shell" not in css:
+        errors.append("Template must render structured narrative visualizations")
+    if '"ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Home", "End"' not in app:
+        errors.append("Narrative visualizations must support arrow, Home, and End keyboard navigation")
 
     serialized = json.dumps({"manifest": manifest, "evidence": evidence}, ensure_ascii=False).lower()
     if not args.allow_template_data and ("template demonstration" in serialized or "demo-claim" in serialized):

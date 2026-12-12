@@ -29,6 +29,10 @@ const uiStrings = {
     keyFacts: "快速核对",
     literature: "文献入口",
     contextVisual: "上下文图像",
+    visualizationHint: "悬停、聚焦或点击节点查看证据关系 · 方向键切换",
+    editorialSynthesis: "编辑性综合图",
+    paperAuthored: "论文原图重构",
+    evidenceLink: "证据关系",
     openSource: "打开文献",
     openRecord: "打开资料页",
     rightsNote: "图像仅在许可和来源清楚时嵌入；否则保留文献链接。"
@@ -53,6 +57,10 @@ const uiStrings = {
     keyFacts: "Quick checks",
     literature: "Literature access",
     contextVisual: "Context visual",
+    visualizationHint: "Hover, focus, or select a node to inspect the evidence relation · use arrow keys to move",
+    editorialSynthesis: "Editorial synthesis",
+    paperAuthored: "Paper-authored visual",
+    evidenceLink: "Evidence relation",
     openSource: "Open article",
     openRecord: "Open record",
     rightsNote: "Images are embedded only when licensing and provenance are clear; otherwise the literature link is preserved."
@@ -284,6 +292,98 @@ function renderPrompt(prompt) {
     button.append(element("span", "narrative-prompt__marker", ui("inspectSource")));
   }
   return button;
+}
+
+function createVisualization(media) {
+  const variant = media.variant || "timeline";
+  const items = Array.isArray(media.items) ? media.items : [];
+  const figure = element("figure", `visualization-shell visualization-shell--${variant}`);
+  figure.setAttribute("aria-label", localize(media.ariaLabel) || localize(media.caption) || "Narrative visualization");
+
+  const header = element("div", "visualization-header");
+  const provenance = localize(media.provenanceLabel)
+    || ui(media.provenance === "paper-authored" ? "paperAuthored" : "editorialSynthesis");
+  header.append(
+    element("p", "visualization-provenance", provenance),
+    element("p", "visualization-hint", ui("visualizationHint"))
+  );
+
+  const track = element("div", "visualization-track");
+  track.setAttribute("role", "group");
+  track.style.setProperty("--visualization-count", Math.max(1, items.length));
+  const detail = element("div", "visualization-detail");
+  const detailId = `visualization-detail-${Math.random().toString(36).slice(2)}`;
+  detail.id = detailId;
+  detail.setAttribute("aria-live", "polite");
+  const buttons = [];
+
+  function selectItem(index, { moveFocus = false, reactive = true } = {}) {
+    if (!items.length) return;
+    const safeIndex = (index + items.length) % items.length;
+    const item = items[safeIndex];
+    buttons.forEach((button, buttonIndex) => {
+      const selected = buttonIndex === safeIndex;
+      button.classList.toggle("is-selected", selected);
+      button.setAttribute("aria-pressed", String(selected));
+      button.tabIndex = selected ? 0 : -1;
+    });
+    track.style.setProperty("--visualization-progress", items.length > 1 ? safeIndex / (items.length - 1) : 0);
+    detail.replaceChildren();
+    if (item.kicker) detail.append(element("p", "visualization-detail__kicker", localize(item.kicker)));
+    detail.append(element("h3", "visualization-detail__title", localize(item.title) || localize(item.label)));
+    if (item.body) detail.append(element("p", "visualization-detail__body", localize(item.body)));
+    if (item.source) detail.append(element("p", "visualization-detail__source", localize(item.source)));
+    if (reactive && item.tone) experience.dataset.vizTone = item.tone;
+    if (moveFocus) buttons[safeIndex].focus({ preventScroll: true });
+  }
+
+  items.forEach((item, index) => {
+    const node = element("button", "visualization-node");
+    node.type = "button";
+    node.setAttribute("aria-controls", detailId);
+    node.append(
+      element("span", "visualization-node__index", item.marker || String(index + 1).padStart(2, "0")),
+      element("span", "visualization-node__label", localize(item.label) || localize(item.title))
+    );
+    node.addEventListener("pointerenter", () => selectItem(index));
+    node.addEventListener("focus", () => selectItem(index));
+    node.addEventListener("click", () => selectItem(index));
+    node.addEventListener("keydown", (event) => {
+      if (!["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Home", "End"].includes(event.key)) return;
+      event.preventDefault();
+      if (event.key === "Home") selectItem(0, { moveFocus: true });
+      else if (event.key === "End") selectItem(items.length - 1, { moveFocus: true });
+      else selectItem(index + (["ArrowRight", "ArrowDown"].includes(event.key) ? 1 : -1), { moveFocus: true });
+    });
+    buttons.push(node);
+    track.append(node);
+  });
+
+  const canvas = element("div", "visualization-canvas");
+  canvas.append(track, detail);
+  figure.append(header, canvas);
+
+  if (Array.isArray(media.connections) && media.connections.length) {
+    const relations = element("ol", "visualization-relations");
+    relations.setAttribute("aria-label", ui("evidenceLink"));
+    media.connections.forEach((connection) => {
+      const from = items.find((item) => item.id === connection.from);
+      const to = items.find((item) => item.id === connection.to);
+      const relation = localize(connection.relation);
+      relations.append(element("li", "", `${localize(from?.label || from?.title)} → ${relation ? `${relation} → ` : ""}${localize(to?.label || to?.title)}`));
+    });
+    figure.append(relations);
+  }
+
+  if (media.caption) figure.append(element("figcaption", "visualization-caption", localize(media.caption)));
+  figure.addEventListener("pointerleave", () => {
+    if (!figure.contains(document.activeElement)) delete experience.dataset.vizTone;
+  });
+  figure.addEventListener("focusout", (event) => {
+    if (!figure.contains(event.relatedTarget)) delete experience.dataset.vizTone;
+  });
+  selectItem(0, { reactive: false });
+  return figure;
 }
 
 function axisValue(axis, fraction) {
@@ -578,6 +678,7 @@ function createFigure(media) {
 
 function renderScene(scene, index) {
   const article = element("article", "scene");
+  if (scene.media?.type === "visualization") article.classList.add("scene--visualization");
   article.id = scene.id;
   article.dataset.sceneIndex = index;
   article.setAttribute("aria-hidden", index === state.index ? "false" : "true");
@@ -596,9 +697,9 @@ function renderScene(scene, index) {
   }
 
   article.append(copy);
-  if (scene.media?.type === "figure") {
+  if (scene.media?.type === "figure" || scene.media?.type === "visualization") {
     const media = element("div", "scene__media");
-    media.append(createFigure(scene.media));
+    media.append(scene.media.type === "figure" ? createFigure(scene.media) : createVisualization(scene.media));
     article.append(media);
   } else {
     article.append(element("div", "scene__media"));
@@ -630,6 +731,7 @@ function goTo(nextIndex) {
   if (activeFigureReset) activeFigureReset();
   state.transitioning = true;
   delete experience.dataset.promptState;
+  delete experience.dataset.vizTone;
   const scenes = [...document.querySelectorAll(".scene")];
   const outgoing = scenes[state.index];
   const incoming = scenes[nextIndex];
@@ -664,6 +766,7 @@ function renderNavigation() {
 function renderAll() {
   if (activeFigureReset) activeFigureReset();
   delete document.body.dataset.figureFree;
+  delete experience.dataset.vizTone;
   stage.replaceChildren();
   spine.replaceChildren();
   const meta = state.manifest.meta;

@@ -10,7 +10,8 @@
     {"id": "demo-claim-02", "kind": "history", "text": "Template behavior description", "section": "Template", "pages": [], "anchors": [], "confidence": "synthesis", "notes": "Replace before delivery."},
     {"id": "demo-claim-03", "kind": "method", "text": "Template behavior description", "section": "Template", "pages": [], "anchors": [], "confidence": "synthesis", "notes": "Replace before delivery."},
     {"id": "demo-claim-04", "kind": "result", "text": "Interaction demonstration only", "section": "Template", "pages": [], "anchors": [], "confidence": "synthesis", "notes": "Replace before delivery."},
-    {"id": "demo-claim-05", "kind": "conclusion", "text": "Template behavior description", "section": "Template", "pages": [], "anchors": [], "confidence": "synthesis", "notes": "Replace before delivery."}
+    {"id": "demo-claim-05", "kind": "conclusion", "text": "Template behavior description", "section": "Template", "pages": [], "anchors": [], "confidence": "synthesis", "notes": "Replace before delivery."},
+    {"id": "demo-claim-06", "kind": "discussion", "text": "Evidence-map interaction demonstration only", "section": "Template", "pages": [], "anchors": [], "confidence": "synthesis", "notes": "Replace before delivery."}
   ],
   "assets": [
     {"id": "demo-figure", "source": "generated-template", "page": null, "caption": "Illustrative curve", "licenseStatus": "original-template", "file": "assets/demo-figure.svg"}

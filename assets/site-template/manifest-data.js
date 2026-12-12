@@ -70,6 +70,16 @@ window.PAPER_MANIFEST = {
       ]
     },
     {
+      "id": "discussion",
+      "label": {
+        "zh-CN": "讨论",
+        "en": "Discussion"
+      },
+      "sceneIds": [
+        "discussion-01"
+      ]
+    },
+    {
       "id": "conclusion",
       "label": {
         "zh-CN": "结论",
@@ -157,7 +167,128 @@ window.PAPER_MANIFEST = {
           "backgroundState": "resolve",
           "targetSceneId": "method-01"
         }
-      ]
+      ],
+      "media": {
+        "type": "visualization",
+        "variant": "timeline",
+        "provenance": "editorial-synthesis",
+        "provenanceLabel": {
+          "zh-CN": "编辑性综合 · 根据引言组织",
+          "en": "Editorial synthesis · organized from the Introduction"
+        },
+        "ariaLabel": {
+          "zh-CN": "研究背景的三阶段概念时间线",
+          "en": "Three-stage conceptual timeline of the research background"
+        },
+        "items": [
+          {
+            "id": "history-assumption",
+            "marker": "01",
+            "label": {
+              "zh-CN": "初始假设",
+              "en": "Initial assumption"
+            },
+            "kicker": {
+              "zh-CN": "已知",
+              "en": "Established"
+            },
+            "title": {
+              "zh-CN": "一个简洁模型定义了早期问题",
+              "en": "A simple model framed the early question"
+            },
+            "body": {
+              "zh-CN": "用论文引言明确陈述的早期共识替换这段文字；不得补写引言未支持的因果关系。",
+              "en": "Replace this with the early consensus explicitly described by the Introduction; do not add causal links the source does not support."
+            },
+            "source": {
+              "zh-CN": "模板证据 · 引言历史节点",
+              "en": "Template evidence · Introduction milestone"
+            },
+            "evidenceIds": [
+              "demo-claim-02"
+            ],
+            "tone": "discovery"
+          },
+          {
+            "id": "history-anomaly",
+            "marker": "02",
+            "label": {
+              "zh-CN": "异常积累",
+              "en": "Anomaly accumulates"
+            },
+            "kicker": {
+              "zh-CN": "张力",
+              "en": "Tension"
+            },
+            "title": {
+              "zh-CN": "新证据暴露了模型无法解释的部分",
+              "en": "New evidence exposed what the model could not explain"
+            },
+            "body": {
+              "zh-CN": "视觉层级应让读者看到争议如何出现，同时保留反例、测量边界与不确定性。",
+              "en": "The visual hierarchy should show how the dispute emerged while preserving counterexamples, measurement limits, and uncertainty."
+            },
+            "source": {
+              "zh-CN": "模板证据 · 引言中的争议",
+              "en": "Template evidence · dispute in the Introduction"
+            },
+            "evidenceIds": [
+              "demo-claim-02"
+            ],
+            "tone": "tension"
+          },
+          {
+            "id": "history-gap",
+            "marker": "03",
+            "label": {
+              "zh-CN": "研究缺口",
+              "en": "Research gap"
+            },
+            "kicker": {
+              "zh-CN": "当前问题",
+              "en": "Current question"
+            },
+            "title": {
+              "zh-CN": "尚未解决的关系成为本研究入口",
+              "en": "The unresolved relation becomes this study's entry point"
+            },
+            "body": {
+              "zh-CN": "最后一个节点应清楚连接到本文的研究问题，而不是把时间线停在文献罗列。",
+              "en": "The final node should connect directly to the paper's research question rather than ending as a list of citations."
+            },
+            "source": {
+              "zh-CN": "模板证据 · 引言研究缺口",
+              "en": "Template evidence · gap stated in the Introduction"
+            },
+            "evidenceIds": [
+              "demo-claim-02"
+            ],
+            "tone": "synthesis"
+          }
+        ],
+        "connections": [
+          {
+            "from": "history-assumption",
+            "to": "history-anomaly",
+            "relation": {
+              "zh-CN": "受到挑战",
+              "en": "challenged by"
+            }
+          },
+          {
+            "from": "history-anomaly",
+            "to": "history-gap",
+            "relation": {
+              "zh-CN": "留下",
+              "en": "leaves"
+            }
+          }
+        ],
+        "caption": {
+          "zh-CN": "示范结构；真实页面中的每个节点必须对应证据账本或经过核验的历史文献。",
+          "en": "Demonstration structure; every real node must map to the evidence ledger or a verified historical source."
+        }
+      }
     },
     {
       "id": "method-01",
@@ -252,6 +383,183 @@ window.PAPER_MANIFEST = {
             "scale": "linear",
             "unit": "a.u."
           }
+        }
+      }
+    },
+    {
+      "id": "discussion-01",
+      "chapterId": "discussion",
+      "kind": "discussion",
+      "eyebrow": {
+        "zh-CN": "讨论 / 解释",
+        "en": "Discussion / Interpretation"
+      },
+      "title": {
+        "zh-CN": "把结果、解释与边界放在同一张证据图里。",
+        "en": "Place results, interpretations, and limits in one evidence map."
+      },
+      "body": {
+        "zh-CN": "讨论部分适合用机制链、竞争解释、证据强弱和限制条件来组织。图示必须区分论文直接报告的结果与编辑性综合。",
+        "en": "Discussion can be organized as mechanism chains, competing interpretations, evidence strength, and boundary conditions. The visual must distinguish directly reported results from editorial synthesis."
+      },
+      "sourceLabel": {
+        "zh-CN": "模板演示 · 真实页面应映射讨论段落与限制",
+        "en": "Template demonstration · map real nodes to Discussion passages and limitations"
+      },
+      "evidenceIds": [
+        "demo-claim-06"
+      ],
+      "media": {
+        "type": "visualization",
+        "variant": "evidence-map",
+        "provenance": "editorial-synthesis",
+        "provenanceLabel": {
+          "zh-CN": "编辑性综合 · 不代表论文原图",
+          "en": "Editorial synthesis · not a source-paper figure"
+        },
+        "ariaLabel": {
+          "zh-CN": "讨论部分的证据、解释、替代解释与限制关系图",
+          "en": "Relationship map of evidence, interpretation, alternative explanation, and limitation"
+        },
+        "items": [
+          {
+            "id": "discussion-evidence",
+            "label": {
+              "zh-CN": "观察证据",
+              "en": "Observed evidence"
+            },
+            "kicker": {
+              "zh-CN": "结果",
+              "en": "Result"
+            },
+            "title": {
+              "zh-CN": "先固定论文直接报告了什么",
+              "en": "Anchor what the paper directly reports"
+            },
+            "body": {
+              "zh-CN": "把结果、统计量和图表位置写清楚，避免让解释看起来像原始观测。",
+              "en": "State the result, statistic, and figure location so interpretation cannot be mistaken for observation."
+            },
+            "source": {
+              "zh-CN": "模板证据 · 结果与讨论",
+              "en": "Template evidence · Results and Discussion"
+            },
+            "evidenceIds": [
+              "demo-claim-06"
+            ],
+            "tone": "discovery"
+          },
+          {
+            "id": "discussion-interpretation",
+            "label": {
+              "zh-CN": "主要解释",
+              "en": "Primary interpretation"
+            },
+            "kicker": {
+              "zh-CN": "作者主张",
+              "en": "Author claim"
+            },
+            "title": {
+              "zh-CN": "展示作者如何把证据连接到机制",
+              "en": "Show how the authors connect evidence to mechanism"
+            },
+            "body": {
+              "zh-CN": "只有论文明确提出时才画出因果箭头；否则使用关联、兼容或支持等更准确的关系。",
+              "en": "Draw a causal arrow only when the paper makes that claim; otherwise use the more accurate relation: associated with, consistent with, or supports."
+            },
+            "source": {
+              "zh-CN": "模板证据 · 讨论中的作者解释",
+              "en": "Template evidence · author interpretation in Discussion"
+            },
+            "evidenceIds": [
+              "demo-claim-06"
+            ],
+            "tone": "synthesis"
+          },
+          {
+            "id": "discussion-alternative",
+            "label": {
+              "zh-CN": "替代解释",
+              "en": "Alternative explanation"
+            },
+            "kicker": {
+              "zh-CN": "竞争假设",
+              "en": "Competing account"
+            },
+            "title": {
+              "zh-CN": "让未被排除的解释保持可见",
+              "en": "Keep unresolved alternatives visible"
+            },
+            "body": {
+              "zh-CN": "如果论文比较了多种解释，应并列展示支持证据与反证，而不是只强调首选结论。",
+              "en": "When the paper compares explanations, place supporting and conflicting evidence side by side instead of emphasizing only the preferred conclusion."
+            },
+            "source": {
+              "zh-CN": "模板证据 · 讨论中的替代解释",
+              "en": "Template evidence · alternative in Discussion"
+            },
+            "evidenceIds": [
+              "demo-claim-06"
+            ],
+            "tone": "tension"
+          },
+          {
+            "id": "discussion-limit",
+            "label": {
+              "zh-CN": "限制与边界",
+              "en": "Limit and boundary"
+            },
+            "kicker": {
+              "zh-CN": "不确定性",
+              "en": "Uncertainty"
+            },
+            "title": {
+              "zh-CN": "说明结论在何处停止成立",
+              "en": "Show where the conclusion stops"
+            },
+            "body": {
+              "zh-CN": "样本、测量、模型假设和未覆盖条件应成为图中的正式节点，而不是脚注。",
+              "en": "Sample limits, measurement limits, model assumptions, and uncovered conditions should be first-class nodes rather than footnotes."
+            },
+            "source": {
+              "zh-CN": "模板证据 · 限制与未解决问题",
+              "en": "Template evidence · limitations and open questions"
+            },
+            "evidenceIds": [
+              "demo-claim-06"
+            ],
+            "tone": "constraint"
+          }
+        ],
+        "connections": [
+          {
+            "from": "discussion-evidence",
+            "to": "discussion-interpretation",
+            "relation": {
+              "zh-CN": "支持但不自动证明",
+              "en": "supports, but does not automatically prove"
+            }
+          },
+          {
+            "from": "discussion-alternative",
+            "to": "discussion-interpretation",
+            "relation": {
+              "zh-CN": "竞争于",
+              "en": "competes with"
+            }
+          },
+          {
+            "from": "discussion-limit",
+            "to": "discussion-interpretation",
+            "relation": {
+              "zh-CN": "约束",
+              "en": "constrains"
+            }
+          }
+        ],
+        "caption": {
+          "zh-CN": "关系标签应使用论文实际支持的强度；不得把相关性改写为因果性。",
+          "en": "Relationship labels must match the strength supported by the paper; never turn association into causation."
         }
       }
     },

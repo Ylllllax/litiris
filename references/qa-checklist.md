@@ -26,6 +26,16 @@
 - Historical images have explicit provenance and reuse status. If reuse is unclear, omit the image and keep the source link rather than copying a figure.
 - Closing a literature panel restores focus to its originating prompt; Escape, outside click, and the visible close control behave consistently.
 
+## Narrative visualizations
+
+- Background/Introduction and Discussion were reviewed for relationships that become materially clearer as a timeline, flow, comparison, or evidence map; no diagram was added only for decoration.
+- Every node maps to valid evidence IDs and includes a readable source line; every connection uses a relation strength supported by the paper.
+- Paper-authored visuals and editorial synthesis are visibly labeled and cannot be mistaken for one another.
+- Chronology, ordering, quantities, rankings, causal arrows, and mechanism steps are never inferred beyond the source.
+- Discussion visuals keep direct observations, author interpretations, competing explanations, limitations, and open questions distinguishable.
+- Hover, focus, click, touch, arrow keys, Home, and End expose equivalent node content; the visual remains understandable without motion or color.
+- The visualization has a localized accessible label, visible provenance, readable text fallback, and sufficient contrast in every reactive background state.
+
 ## Navigation and transition
 
 - Double-clicking `index.html` from the extracted folder loads the complete experience without a local server.

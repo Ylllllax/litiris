@@ -13,7 +13,7 @@
     "year": 2026,
     "doi": "10.…",
     "languages": ["zh-CN", "en"],
-    "defaultLanguage": "zh-CN"
+    "defaultLanguage": "en"
   },
   "theme": {
     "ink": "#0b0d10",
@@ -42,15 +42,17 @@ Any user-facing string may be either a plain string for single-language output o
 
 Figure media retain the source asset's original background and colors. Scientific probing uses either one `calibration` object or a `calibrations` array for distinct panels. Omit `coordinateMode` when calibration is not reliable; pixel and normalized coordinate fallbacks are not part of the presentation model.
 
+Structured narrative visualizations use `media.type: "visualization"` with a `variant` of `timeline`, `flow`, `comparison`, or `evidence-map`. They are especially useful in Background/Introduction and Discussion when the paper contains a relationship that prose alone obscures. Each visualization declares `provenance`, a visible localized `provenanceLabel`, accessible `ariaLabel`, and evidence-linked `items`; optional `connections` use explicit relation labels. Read [narrative-visualizations.md](narrative-visualizations.md) for the complete schema and scientific constraints.
+
 ## Adaptive scene planning
 
 Do not create one scene per PDF page. Create one scene per meaningful narrative beat.
 
 1. **Opening** — paper identity, research question, and why it matters.
-2. **History** — three to seven milestones when the Introduction supports them. If chronology is weak, use a progression of competing ideas or unresolved constraints instead of inventing dates.
+2. **History** — three to seven milestones when the Introduction supports them. If chronology is weak, use a progression of competing ideas or unresolved constraints instead of inventing dates. Prefer a sourced timeline, comparison, or gap map when it materially clarifies the background.
 3. **Methods** — enough scenes to explain the study design, data, apparatus/model, and analysis path. Let interactive diagrams replace dense prose where they improve comprehension.
 4. **Results** — organize by the paper's stated research questions or experiments. Pair each claim with its most relevant figure/table.
-5. **Discussion** — interpretation, comparison with prior work, limitations, and uncertainty.
+5. **Discussion** — interpretation, comparison with prior work, limitations, and uncertainty. Consider an evidence map, mechanism flow, or competing-explanation comparison; include only links and strengths the paper supports.
 6. **Conclusion** — authors' conclusion or a labeled editorial synthesis if no conclusion section exists.
 
 Combine very short adjacent sections. Split dense sections into several scenes. Preserve the paper's causal and evidentiary ordering even when the visual order is simplified.
